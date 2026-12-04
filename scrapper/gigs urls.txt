@@ -1,0 +1,69 @@
+categories = [
+
+# ================= GRAPHICS & DESIGN =================
+{"name":"Logo Design", "url":"https://www.fiverr.com/categories/graphics-design/logo-design", "category":"Graphics & Design", "subcategory":"Logo Design"},
+{"name":"Brand Style Guides", "url":"https://www.fiverr.com/categories/graphics-design/brand-style-guides", "category":"Graphics & Design", "subcategory":"Brand Style Guides"},
+{"name":"Business Cards", "url":"https://www.fiverr.com/categories/graphics-design/business-cards-stationery", "category":"Graphics & Design", "subcategory":"Business Cards"},
+{"name":"Illustration", "url":"https://www.fiverr.com/categories/graphics-design/illustration", "category":"Graphics & Design", "subcategory":"Illustration"},
+{"name":"Packaging Design", "url":"https://www.fiverr.com/categories/graphics-design/packaging-label-design", "category":"Graphics & Design", "subcategory":"Packaging Design"},
+{"name":"Book Design", "url":"https://www.fiverr.com/categories/graphics-design/book-design", "category":"Graphics & Design", "subcategory":"Book Design"},
+{"name":"Flyer Design", "url":"https://www.fiverr.com/categories/graphics-design/flyers-posters", "category":"Graphics & Design", "subcategory":"Flyer Design"},
+{"name":"Website Design", "url":"https://www.fiverr.com/categories/graphics-design/website-design", "category":"Graphics & Design", "subcategory":"Website Design"},
+{"name":"UI Design", "url":"https://www.fiverr.com/categories/graphics-design/ux-design", "category":"Graphics & Design", "subcategory":"UI/UX Design"},
+{"name":"App Design", "url":"https://www.fiverr.com/categories/graphics-design/app-design", "category":"Graphics & Design", "subcategory":"App Design"},
+
+# ================= DIGITAL MARKETING =================
+{"name":"SEO", "url":"https://www.fiverr.com/categories/online-marketing/search-engine-optimization", "category":"Digital Marketing", "subcategory":"SEO"},
+{"name":"Local SEO", "url":"https://www.fiverr.com/categories/online-marketing/local-seo", "category":"Digital Marketing", "subcategory":"Local SEO"},
+{"name":"Social Media Marketing", "url":"https://www.fiverr.com/categories/online-marketing/social-media-marketing", "category":"Digital Marketing", "subcategory":"Social Media Marketing"},
+{"name":"Facebook Ads", "url":"https://www.fiverr.com/categories/online-marketing/social-advertising", "category":"Digital Marketing", "subcategory":"Facebook Ads"},
+{"name":"Google Ads", "url":"https://www.fiverr.com/categories/online-marketing/search-engine-marketing", "category":"Digital Marketing", "subcategory":"Google Ads"},
+{"name":"Email Marketing", "url":"https://www.fiverr.com/categories/online-marketing/email-marketing", "category":"Digital Marketing", "subcategory":"Email Marketing"},
+{"name":"Influencer Marketing", "url":"https://www.fiverr.com/categories/online-marketing/influencer-marketing", "category":"Digital Marketing", "subcategory":"Influencer Marketing"},
+{"name":"Marketing Strategy", "url":"https://www.fiverr.com/categories/online-marketing/marketing-strategy", "category":"Digital Marketing", "subcategory":"Marketing Strategy"},
+
+# ================= WRITING & TRANSLATION =================
+{"name":"Article Writing", "url":"https://www.fiverr.com/categories/writing-translation/articles-blog-posts", "category":"Writing & Translation", "subcategory":"Articles & Blog Posts"},
+{"name":"Copywriting", "url":"https://www.fiverr.com/categories/writing-translation/sales-copywriting", "category":"Writing & Translation", "subcategory":"Copywriting"},
+{"name":"Proofreading", "url":"https://www.fiverr.com/categories/writing-translation/proofreading-editing", "category":"Writing & Translation", "subcategory":"Proofreading"},
+{"name":"Resume Writing", "url":"https://www.fiverr.com/categories/writing-translation/resume-writing", "category":"Writing & Translation", "subcategory":"Resume Writing"},
+{"name":"Translation", "url":"https://www.fiverr.com/categories/writing-translation/translation", "category":"Writing & Translation", "subcategory":"Translation"},
+{"name":"Script Writing", "url":"https://www.fiverr.com/categories/writing-translation/script-writing", "category":"Writing & Translation", "subcategory":"Script Writing"},
+{"name":"Technical Writing", "url":"https://www.fiverr.com/categories/writing-translation/technical-writing", "category":"Writing & Translation", "subcategory":"Technical Writing"},
+
+# ================= VIDEO & ANIMATION =================
+{"name":"Video Editing", "url":"https://www.fiverr.com/categories/video-animation/video-editing", "category":"Video & Animation", "subcategory":"Video Editing"},
+{"name":"2D Animation", "url":"https://www.fiverr.com/categories/video-animation/animation-studios", "category":"Video & Animation", "subcategory":"2D Animation"},
+{"name":"Whiteboard Animation", "url":"https://www.fiverr.com/categories/video-animation/whiteboard-explainer-videos", "category":"Video & Animation", "subcategory":"Whiteboard Animation"},
+{"name":"Motion Graphics", "url":"https://www.fiverr.com/categories/video-animation/motion-graphics", "category":"Video & Animation", "subcategory":"Motion Graphics"},
+{"name":"Intro Videos", "url":"https://www.fiverr.com/categories/video-animation/logo-animation", "category":"Video & Animation", "subcategory":"Intro Videos"},
+
+# ================= PROGRAMMING & TECH =================
+{"name":"WordPress", "url":"https://www.fiverr.com/categories/programming-tech/wordpress-development", "category":"Programming & Tech", "subcategory":"WordPress"},
+{"name":"Website Development", "url":"https://www.fiverr.com/categories/programming-tech/website-development", "category":"Programming & Tech", "subcategory":"Website Development"},
+{"name":"Python Development", "url":"https://www.fiverr.com/categories/programming-tech/python-development", "category":"Programming & Tech", "subcategory":"Python Development"},
+{"name":"AI Development", "url":"https://www.fiverr.com/categories/programming-tech/artificial-intelligence", "category":"Programming & Tech", "subcategory":"AI Development"},
+{"name":"Chatbot Development", "url":"https://www.fiverr.com/categories/programming-tech/chatbot-development", "category":"Programming & Tech", "subcategory":"Chatbot Development"},
+{"name":"Mobile App Development", "url":"https://www.fiverr.com/categories/programming-tech/mobile-app-development", "category":"Programming & Tech", "subcategory":"Mobile App Development"},
+{"name":"Bug Fixing", "url":"https://www.fiverr.com/categories/programming-tech/bug-fixing", "category":"Programming & Tech", "subcategory":"Bug Fixing"},
+
+# ================= MUSIC & AUDIO =================
+{"name":"Voice Over", "url":"https://www.fiverr.com/categories/music-audio/voice-over", "category":"Music & Audio", "subcategory":"Voice Over"},
+{"name":"Music Production", "url":"https://www.fiverr.com/categories/music-audio/music-production", "category":"Music & Audio", "subcategory":"Music Production"},
+{"name":"Podcast Editing", "url":"https://www.fiverr.com/categories/music-audio/podcast-editing", "category":"Music & Audio", "subcategory":"Podcast Editing"},
+
+# ================= BUSINESS =================
+{"name":"Data Entry", "url":"https://www.fiverr.com/categories/business/data-entry", "category":"Business", "subcategory":"Data Entry"},
+{"name":"Virtual Assistant", "url":"https://www.fiverr.com/categories/business/virtual-assistant", "category":"Business", "subcategory":"Virtual Assistant"},
+{"name":"Market Research", "url":"https://www.fiverr.com/categories/business/market-research", "category":"Business", "subcategory":"Market Research"},
+
+# ================= DATA =================
+{"name":"Data Analysis", "url":"https://www.fiverr.com/categories/data/data-analysis", "category":"Data", "subcategory":"Data Analysis"},
+{"name":"Data Visualization", "url":"https://www.fiverr.com/categories/data/data-visualization", "category":"Data", "subcategory":"Data Visualization"},
+{"name":"Data Science", "url":"https://www.fiverr.com/categories/data/data-science", "category":"Data", "subcategory":"Data Science"},
+
+# ================= PHOTOGRAPHY =================
+{"name":"Photo Editing", "url":"https://www.fiverr.com/categories/photography/photo-editing", "category":"Photography", "subcategory":"Photo Editing"},
+{"name":"Product Photography", "url":"https://www.fiverr.com/categories/photography/product-photography", "category":"Photography", "subcategory":"Product Photography"},
+{"name":"Portrait Photography", "url":"https://www.fiverr.com/categories/photography/portrait-photography", "category":"Photography", "subcategory":"Portrait Photography"},
+]

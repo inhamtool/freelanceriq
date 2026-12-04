@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile Vault · Upwork &amp; LinkedIn profile extractor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><a href="/" class="brand"><span class="logo">pv</span> Profile Vault</a><span class="local">● LOCAL WORKSPACE</span></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">YOUR PROFESSIONAL PROFILES, ORGANIZED</p>
+      <h1>One link.<br>A clearer picture.</h1>
+      <p>Bring your public Upwork or LinkedIn profile into a saved record you own. Extract, review, and export—all in one place.</p>
+    </section>
+    <section class="card">
+      <div class="heading"><span class="step">01</span><div><h2>Import a profile</h2><p>Paste an Upwork or LinkedIn personal profile URL.</p></div></div>
+      <form id="form">
+        <label for="url">Profile link</label>
+        <div class="input-row"><input id="url" type="url" placeholder="https://www.linkedin.com/in/your-name/" required><button id="submit">Extract profile <span>↗</span></button></div>
+        <p id="platform-hint" class="note">Supports Upwork and LinkedIn · Platform detected automatically</p>
+        <details>
+          <summary>Have a saved HTML file?</summary>
+          <p>If direct access is blocked, open your profile in your browser, save the page as HTML, and select it here. Only information contained in the file can be extracted.</p>
+          <input id="html" type="file" accept=".html,.htm,text/html">
+          <button type="button" class="secondary" id="clear">Clear file</button>
+        </details>
+        <p class="note">LinkedIn uses the paired browser below. Upwork can also read a public profile when the connector is offline.</p>
+        <p class="note">Public information only. Private, blocked, and separately loaded sections may be unavailable.</p>
+      </form>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card">
+      <h2>Browser connector · Upwork &amp; LinkedIn</h2>
+      <p>One-time setup in the Chrome or Edge browser where you are already signed in to the site.</p>
+      <ol>
+        <li>Open <strong>chrome://extensions</strong> (Chrome) or <strong>edge://extensions</strong> (Edge).</li>
+        <li>Enable <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and choose <code>D:\upwork scrapper\browser-extension</code>.</li>
+        <li>Copy the pairing code below. Open the <strong>Profile Vault Local Connector</strong> extension, paste the code, and click <strong>Connect</strong>.</li>
+      </ol>
+      <button type="button" id="linkedin-connect">Copy pairing code</button>
+      <button type="button" id="extension-refresh" class="secondary">Check connection</button>
+      <p id="linkedin-status" role="status" aria-live="polite">Checking connection…</p>
+      <p class="note">Keep that browser open. Profiles load in a temporary inactive tab, which closes after capture. No passwords or cookies are copied.</p>
+    </section>
+    <div class="workspace">
+      <section class="card history"><div class="heading"><span class="step">02</span><h2>Saved profiles</h2></div><div id="history"></div></section>
+      <section class="card result">
+        <div class="result-head"><div><p class="eyebrow">PROFILE DETAILS</p><h2 id="result-title">Your next import starts here</h2></div><button id="export" class="secondary" hidden>Export JSON ↓</button></div>
+        <div id="result"><div class="empty"><span>↗</span><h3>A home for your profile data</h3><p>Extract a profile or select a saved record to inspect available fields and their sources.</p></div></div>
+      </section>
+    </div>
+    <footer>Stored locally in SQLite · No account required · Not affiliated with Upwork or LinkedIn</footer>
+  </main>
+</body>
+</html>

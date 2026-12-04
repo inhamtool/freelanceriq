@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreelancerIQ · Control Center</title>
+  <link rel="stylesheet" href="/dashbord/style.css">
+  <script src="/dashbord/app.js" type="module"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <div class="workspace">
+    <aside>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">F</span><div><strong>FreelancerIQ</strong><small>Control center</small></div></div>
+      <nav aria-label="Admin sections">
+        <p>Workspace</p>
+        <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span> Overview</a>
+        <a href="#datasets" data-view="datasets"><span aria-hidden="true">▤</span> Dataset intake</a>
+        <a href="#users" data-view="users"><span aria-hidden="true">◎</span> Users</a>
+        <p>Operations</p>
+        <a href="#health" data-view="health"><span aria-hidden="true">◉</span> System health</a>
+        <a href="#activity" data-view="activity"><span aria-hidden="true">≡</span> Activity</a>
+      </nav>
+      <div class="sidebar-footer"><span class="preview-dot"></span><div><strong>Local preview</strong><small>Standalone test workspace</small></div></div>
+    </aside>
+    <div class="main-shell">
+      <header>
+        <div class="breadcrumb">Control center <span>/</span> <strong id="crumb">Overview</strong></div>
+        <div class="header-actions"><span id="last-checked" aria-live="polite">Connecting…</span><button id="refresh" type="button">Refresh data</button></div>
+      </header>
+      <main id="main">
+        <section id="overview" aria-labelledby="overview-title">
+          <div class="intro"><div><h1 id="overview-title">Executive overview</h1><p>Monitor service availability, indexed gigs, and dataset intake in one place.</p></div><span id="system-status" class="status idle">Checking services</span></div>
+          <div class="metrics">
+            <article class="card"><p>Services online</p><strong id="online">—</strong><small>Frontend and processing services</small></article>
+            <article class="card"><p>Indexed Fiverr gigs</p><strong id="indexed">—</strong><small>Reported by the FastAPI engine</small></article>
+            <article class="card"><p>Profile Vault</p><strong id="vault">—</strong><small id="vault-platforms">LinkedIn and Upwork capture</small></article>
+            <article class="card"><p>Staged datasets</p><strong id="staged">0</strong><small>Validated files awaiting import</small></article>
+          </div>
+          <div class="overview-grid">
+            <article class="card panel"><div class="panel-title"><div><h2>Pipeline health</h2><p>Response times from the latest check</p></div><a href="#health">View services</a></div><div id="latencies" class="latencies"><p class="empty">Checking local services…</p></div></article>
+            <article class="card panel"><div class="panel-title"><div><h2>Recent activity</h2><p>Activity in this preview session</p></div><a href="#activity">View all</a></div><ol id="recent" class="events"></ol></article>
+          </div>
+        </section>
+        <section id="datasets" aria-labelledby="datasets-title" hidden>
+          <div class="intro"><div><h1 id="datasets-title">Dataset intake</h1><p>Validate a file, review the destination and rows, then import it into the selected benchmark index.</p></div></div>
+          <article class="card panel">
+            <form id="import-form">
+              <label for="dataset-platform">Destination</label>
+              <select id="dataset-platform" required><option value="">Choose a platform</option><option value="linkedin">LinkedIn profiles</option><option value="upwork">Upwork profiles</option><option value="fiverr">Fiverr gigs</option></select>
+              <label for="file">Dataset file</label>
+              <input id="file" type="file" accept=".csv,.tsv,.xlsx,.xls,.json,.jsonl,.ndjson,.html,.htm" required>
+              <p class="hint">CSV, TSV, Excel, JSON, JSONL or HTML. Up to 5 MB and 250 records per file.</p>
+              <p class="hint" id="dataset-fields"></p>
+              <button type="submit" class="primary">Validate dataset</button>
+            </form>
+            <p id="import-feedback" class="feedback" role="status"></p>
+          </article>
+          <article class="card panel section-gap" id="dataset-review" hidden>
+            <div class="panel-title"><div><h2>Review import</h2><p id="dataset-summary"></p></div></div>
+            <ul id="dataset-issues"></ul>
+            <ul id="dataset-sample"></ul>
+            <button id="commit-dataset" class="primary" type="button" hidden>Import and generate vectors</button>
+            <p id="dataset-job" class="feedback" role="status"></p>
+          </article>
+        </section>
+        <section id="users" aria-labelledby="users-title" hidden>
+          <div class="intro"><div><h1 id="users-title">Users</h1><p>Track registrations and test account controls in the sandbox.</p></div></div>
+          <div class="panel-title"><div><h2>Live account totals</h2><p id="account-status" role="status">Checking account totals…</p></div></div>
+          <div class="metrics account-metrics">
+            <article class="card"><p>Registered accounts</p><strong id="accounts-total">—</strong><small>Current account records</small></article>
+            <article class="card"><p>Enabled accounts</p><strong id="accounts-enabled">—</strong><small>Allowed to sign in</small></article>
+            <article class="card"><p>Restricted accounts</p><strong id="accounts-restricted">—</strong><small>Sign-in disabled</small></article>
+            <article class="card"><p>New in 7 days</p><strong id="accounts-new7">—</strong><small id="accounts-month">30-day total unavailable</small></article>
+          </div>
+          <p class="hint section-gap">Live visits, online users, and last sign-in aren’t tracked by the app.</p>
+          <article class="card panel section-gap">
+            <div class="panel-title"><div><h2>Sandbox accounts</h2><p>These test records and access checks stay in this browser.</p></div><button class="primary" id="add-user" type="button">Add test account</button></div>
+            <div class="account-toolbar"><label>Search accounts<input type="search" id="user-search" placeholder="Name or email"></label><label>Account status<select id="user-filter"><option value="all">All statuses</option><option value="enabled">Enabled</option><option value="restricted">Restricted</option></select></label></div>
+            <p class="hint" id="sandbox-summary"></p>
+            <p class="feedback" id="user-feedback" role="status"></p>
+            <div id="users-list"></div>
+          </article>
+          <dialog id="user-editor" aria-labelledby="user-editor-title">
+            <form id="user-form">
+              <h2 id="user-editor-title">Test account</h2>
+              <label for="user-name">Full name</label><input id="user-name" maxlength="100" required>
+              <label for="user-email">Email</label><input id="user-email" type="email" maxlength="254" required>
+              <label for="user-role">Role</label><select id="user-role"><option value="user">User</option><option value="analyst">Analyst</option><option value="admin">Administrator</option></select>
+              <p class="feedback error" id="user-form-error" role="alert"></p>
+              <div class="dialog-actions"><button id="cancel-user" type="button">Cancel</button><button type="submit" class="primary">Save test account</button></div>
+            </form>
+          </dialog>
+        </section>
+        <section id="health" aria-labelledby="health-title" hidden>
+          <div class="intro"><div><h1 id="health-title">System health</h1><p>Live checks against the local FreelancerIQ services.</p></div></div>
+          <article class="card panel"><div id="service-list"><p class="empty">Checking local services…</p></div><p id="database" class="hint"></p></article>
+        </section>
+        <section id="activity" aria-labelledby="activity-title" hidden>
+          <div class="intro"><div><h1 id="activity-title">Preview activity</h1><p>Health checks and dataset actions from this browser session.</p></div></div>
+          <article class="card panel"><ol id="activity-list" class="events"></ol></article>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

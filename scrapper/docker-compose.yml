@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: fiverr_analyzer_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fiverr
+      POSTGRES_PASSWORD: fiverr
+      POSTGRES_DB: fiverr_analyzer
+    ports:
+      - "5432:5432"
+    volumes:
+      - fiverr_pgdata:/var/lib/postgresql/data
+
+volumes:
+  fiverr_pgdata:

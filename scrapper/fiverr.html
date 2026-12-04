@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiverr Gig Analyzer Pro</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg2: rgba(255, 255, 255, 0.03);
+      --bg3: rgba(255, 255, 255, 0.04);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.06);
+      --border2: rgba(255, 255, 255, 0.08);
+      --accent: #1dbf73;
+      --accent2: #38bdf8;
+      --danger: #fecaca;
+      --warn: #fbbf24;
+      --font-mono: ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-head: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-head);
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 18, 32, 0.8);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #0a0b0f;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .logo-text span {
+      color: var(--accent2);
+    }
+
+    .badge {
+      background: rgba(79, 70, 229, 0.12);
+      color: #a5b4fc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .search-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+
+    .search-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 191, 115, 0.12);
+    }
+
+    .analyze-btn {
+      background: var(--accent);
+      color: #0a0b0f;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .analyze-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .analyze-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .examples {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .examples-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .example-link {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .example-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .loader,
+    .error-box,
+    #results {
+      display: none;
+    }
+
+    .loader.active,
+    .error-box.active,
+    #results.active {
+      display: block;
+    }
+
+    .loader {
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loader-text {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .error-box {
+      background: rgba(254, 202, 202, 0.1);
+      border: 1px solid rgba(254, 202, 202, 0.3);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: var(--danger);
+      font-size: 14px;
+      font-family: var(--font-mono);
+      margin-bottom: 24px;
+    }
+
+    .score-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .score-ring svg {
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-fill {
+      stroke: var(--accent);
+      stroke-linecap: round;
+      stroke-width: 8;
+      fill: none;
+      stroke-dasharray: 314;
+      stroke-dashoffset: 314;
+      transition: stroke-dashoffset 1s ease;
+    }
+
+    .score-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-number {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .score-pct {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .score-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(29, 191, 115, 0.1);
+      border: 1px solid rgba(29, 191, 115, 0.25);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .score-bar {
+      margin-top: 16px;
+    }
+
+    .score-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-bottom: 8px;
+    }
+
+    .score-bar-track {
+      height: 6px;
+      background: var(--border2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 3px;
+      transition: width 1.2s ease;
+      width: 0%;
+    }
+
+    .gig-header {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .gig-images {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+    }
+
+    .gig-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      background: var(--bg3);
+      flex-shrink: 0;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .seller-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+    }
+
+    .seller-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--border2);
+      flex-shrink: 0;
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+
+    .seller-info h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .seller-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .seller-badge {
+      background: rgba(29, 191, 115, 0.1);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .grid.full {
+      grid-column: 1 / -1;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .stat-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stat-key {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .stat-val {
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .package {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .package-name {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .package-details {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .insight-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .insight-icon.good {
+      background: rgba(29, 191, 115, 0.15);
+      color: var(--accent);
+    }
+
+    .insight-icon.warn {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--warn);
+    }
+
+    .insight-icon.info {
+      background: rgba(56, 165, 248, 0.12);
+      color: var(--accent2);
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .faq-item:hover {
+      border-color: var(--accent);
+    }
+
+    .faq-q {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .faq-a {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    .review-item {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .review-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .review-rating {
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .review-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .gig-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gig-item {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gig-item-title {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .gig-item-price {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .score-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      .analyze-btn {
+        width: 100%;
+      }
+
+      .gig-header {
+        grid-template-columns: 1fr;
+      }
+
+      .packages-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      border-top: 1px solid var(--border);
+    }
+
+    /* AI Dashboard Styles */
+    .ai-dashboard {
+      margin-bottom: 32px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .ai-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 32px 0 16px;
+      color: var(--accent2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .cohort-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.02) 0%, rgba(11, 18, 32, 0.2) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.12) !important;
+    }
+
+    .action-card {
+      background: linear-gradient(135deg, rgba(29, 191, 115, 0.02) 0%, rgba(11, 18, 32, 0.2) 100%);
+      border: 1px solid rgba(29, 191, 115, 0.12) !important;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+
+    .priority-high {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .priority-medium {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .priority-low {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .task-table th, .task-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-table th {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .deep-dives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .dive-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .dive-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.2);
+    }
+
+    .dive-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+    }
+
+    .dive-title {
+      font-weight: 600;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .dive-score {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .dive-obs {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .dive-sug-list {
+      font-size: 12px;
+      padding-left: 16px;
+      margin: 0;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .dive-sug-list li {
+      margin-bottom: 6px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo-mark">F</div>
+    <div class="logo-text">Fiverr<span>IQ</span></div>
+    <span class="badge">Gig Analyzer Pro</span>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Analyze <span class="gradient">Fiverr Gigs</span> in Depth</h1>
+      <p>Paste any Fiverr gig URL to get comprehensive analytics, seller insights, pricing breakdown, and optimization
+        recommendations.</p>
+    </section>
+
+    <div class="search-card">
+      <span class="search-label">Fiverr Gig URL</span>
+      <div class="input-row">
+        <input id="urlInput" class="url-input" type="url" placeholder="https://www.fiverr.com/username/gigs/..."
+          autocomplete="off" />
+        <button class="analyze-btn" id="loadBtn" onclick="loadGigData()" style="background: var(--accent2); color: #0b1220;">Load Gig Data</button>
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">Analyze & Suggest →</button>
+      </div>
+      <div class="examples">
+        <span class="examples-label">Example:</span>
+        <span class="example-link"
+          onclick="setExample('https://www.fiverr.com/vinhly1/gigs/dramatically-improve-your-website-conversion-rate-optimization-cro')">CRO
+          Audit Gig</span>
+      </div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <div class="loader-text" id="loaderText">Fetching gig data...</div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div id="results"></div>
+  </main>
+
+  <footer>FiverrIQ Pro — Gig Analysis Engine · Built with Python + Flask</footer>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith('http') ? window.location.origin : 'http://127.0.0.1:5000';
+
+    function setExample(url) {
+      document.getElementById('urlInput').value = url;
+      document.getElementById('urlInput').focus();
+    }
+
+    function copyText(text, btn) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = '#0b1220';
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy text:', err);
+      });
+    }
+
+    function showLoader() {
+      document.getElementById('loader').classList.add('active');
+      document.getElementById('results').innerHTML = '';
+      document.getElementById('errorBox').classList.remove('active');
+      return true;
+    }
+
+    function hideLoader() {
+      document.getElementById('loader').classList.remove('active');
+    }
+
+    function showError(msg) {
+      document.getElementById('errorBox').textContent = '⚠ ' + msg;
+      document.getElementById('errorBox').classList.add('active');
+    }
+
+    function renderProfile(profile, analysis) {
+      const name = profile.name || 'Profile';
+      const loc = profile.country || 'N/A';
+      const desc = profile.description || 'No description provided.';
+      const skills = profile.skills || [];
+      const rating = profile.rating || 'N/A';
+      const level = profile.level || 'N/A';
+
+      let html = `
+    <div style="animation: fadeIn 0.5s ease;">
+      <div class="score-card">
+        <div class="score-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke-width="8" stroke="var(--border2)"/>
+            <circle id="scoreRingFill" cx="60" cy="60" r="50" fill="none" stroke-width="8" stroke="var(--accent)"/>
+          </svg>
+          <div class="score-ring-text">
+            <span class="score-number" id="scoreNum">0</span>
+            <span class="score-pct">/100</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-family:var(--font-mono);margin-bottom:8px;letter-spacing:0.12em;text-transform:uppercase;">Seller Profile Score</div>
+          <div class="score-title">${name}</div>
+          <div class="grade-badge">${analysis.grade} — ${analysis.grade_label}</div>
+          <div class="score-bar">
+            <div class="score-bar-label"><span>Profile Quality</span><span id="barPct">0%</span></div>
+            <div class="score-bar-track"><div id="scoreBarFill" class="score-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="seller-card">
+        ${profile.avatar ? `<img src="${profile.avatar}" alt="Seller" class="seller-avatar" onerror="this.style.display='none'">` : '<div class="seller-avatar" style="background:var(--border2);"></div>'}
+        <div class="seller-info">
+          <h3>${name}</h3>
+          <div class="seller-meta">
+            ${rating && rating !== 'N/A' ? `<span>⭐ ${rating}/5</span>` : ''}
+            ${level && level !== 'N/A' ? `<span>${level}</span>` : ''}
+            ${loc && loc !== 'N/A' ? `<span>📍 ${loc}</span>` : ''}
+            ${profile.is_pro ? `<span class="seller-badge">Fiverr Pro</span>` : ''}
+            ${profile.verified ? `<span class="seller-badge">Verified</span>` : ''}
+          </div>
+          ${desc && desc !== 'N/A' ? `<div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5;">${desc.substring(0, 300)}${desc.length > 300 ? '...' : ''}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">📊 Profile Metrics</div>
+          <div class="stat-list">
+            <div class="stat-item"><span class="stat-key">Rating</span><span class="stat-val">${rating}/5</span></div>
+            <div class="stat-item"><span class="stat-key">Level</span><span class="stat-val">${level}</span></div>
+            <div class="stat-item"><span class="stat-key">Active Gigs</span><span class="stat-val">${profile.total_gigs || '0'}</span></div>
+            <div class="stat-item"><span class="stat-key">Response Time</span><span class="stat-val">${profile.response_time || 'N/A'}</span></div>
+            <div class="stat-item"><span class="stat-key">Hourly Rate</span><span class="stat-val">${profile.hourly_rate || 'N/A'}</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💪 Strengths</div>
+          <div class="insight-list">
+            ${analysis.strengths.map(s => `<div class="insight-item"><span class="insight-icon good">✓</span><span>${s}</span></div>`).join('')}
+          </div>
+        </div>
+
+        ${skills.length > 0 ? `
+        <div class="card full">
+          <div class="card-title">🎯 Skills</div>
+          <div class="tag-cloud">
+            ${skills.map(s => `<span class="tag">${s}</span>`).join('')}
+          </div>
+        </div>
+        ` : ''}
+
+        <div class="card">
+          <div class="card-title">⚠️ Improvements</div>
+          <div class="insight-list">
+            ${analysis.improvements.map(imp => `<div class="insight-item"><span class="insight-icon warn">!</span><span>${imp}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card full">
+          <div class="card-title">💡 Insights & Tips</div>
+          <div class="insight-list">
+            ${analysis.insights.map(ins => `<div class="insight-item"><span class="insight-icon info">ℹ</span><span>${ins}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+      document.getElementById('results').innerHTML = html;
+      document.getElementById('results').classList.add('active');
+      animateScore(analysis.score);
+    }
+
+    function animateScore(score) {
+      const ring = document.getElementById('scoreRingFill');
+      const num = document.getElementById('scoreNum');
+      const bar = document.getElementById('scoreBarFill');
+      if (!ring || !num) return;
+      const circ = 314;
+      setTimeout(() => {
+        ring.style.strokeDashoffset = circ - (circ * score / 100);
+        bar.style.width = score + '%';
+      }, 100);
+      let cur = 0;
+      const step = () => {
+        cur = Math.min(cur + 2, score);
+        num.textContent = cur;
+        if (cur < score) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function renderGig(gig, analysis) {
+      const sel = gig.seller || 'Unknown';
+      const loc = gig.seller_country || 'N/A';
+      const lvl = gig.seller_level || 'N/A';
+
+      const hasAnalysis = !!analysis;
+      const score = hasAnalysis ? (analysis.score || 0) : 0;
+      const grade = hasAnalysis ? (analysis.grade || 'N/A') : 'N/A';
+      const grade_label = hasAnalysis ? (analysis.grade_label || '') : '';
+      const strengths = hasAnalysis ? (analysis.strengths || []) : [];
+      const improvements = hasAnalysis ? (analysis.improvements || []) : [];
+      const insights = hasAnalysis ? (analysis.insights || []) : [];
+
+      let html = `
+    <div style="animation: fadeIn 0.5s ease;">
+      `;
+
+      if (hasAnalysis) {
+        html += `
+      <div class="score-card">
+        <div class="score-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke-width="8" stroke="var(--border2)"/>
+            <circle id="scoreRingFill" cx="60" cy="60" r="50" fill="none" stroke-width="8" stroke="var(--accent)"/>
+          </svg>
+          <div class="score-ring-text">
+            <span class="score-number" id="scoreNum">0</span>
+            <span class="score-pct">/100</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-family:var(--font-mono);margin-bottom:8px;letter-spacing:0.12em;text-transform:uppercase;">Gig Quality Score</div>
+          <div class="score-title">${gig.title || 'Gig'}</div>
+          <div class="grade-badge">${grade} — ${grade_label}</div>
+          <div class="score-bar">
+            <div class="score-bar-label"><span>Quality Rating</span><span id="barPct">0%</span></div>
+            <div class="score-bar-track"><div id="scoreBarFill" class="score-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+        `;
+      } else {
+        html += `
+      <div class="score-card" style="display: block; text-align: center; background: rgba(56, 189, 248, 0.03); border: 1px dashed rgba(56, 189, 248, 0.2); padding: 32px 24px; border-radius: 16px;">
+        <h3 style="margin: 0 0 8px 0; color: var(--accent2); font-size: 18px; font-weight: 700;">Gig Raw Data Loaded</h3>
+        <p style="color: var(--muted); font-size: 14px; margin: 0 0 20px 0; line-height: 1.6; max-width: 600px; margin-inline: auto;">
+          The raw gig details (pricing tiers, tags, FAQs, and reviews) have been fetched from Fiverr. Click "Analyze & Suggest" to run RAG AI Analysis against cohort intelligence.
+        </p>
+        <button class="analyze-btn" onclick="analyze()" style="margin: 0 auto; display: inline-block;">Analyze & Suggest →</button>
+      </div>
+        `;
+      }
+
+      if (gig.images && gig.images.length > 0) {
+        html += `
+      <div class="gig-header">
+        <div class="gig-images">
+          ${gig.images.map(img => `<img src="${img}" alt="Gig" class="gig-image" onerror="this.style.display='none'">`).join('')}
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Price: <span style="color:var(--accent);font-weight:600;">${gig.price || 'N/A'}</span></div>
+          <div style="font-size:12px;color:var(--muted);">Delivery: <span style="color:var(--accent);font-weight:600;">${gig.delivery_time || 'N/A'}</span></div>
+        </div>
+      </div>
+        `;
+      }
+
+      if (gig.seller_avatar || sel) {
+        html += `
+      <div class="seller-card">
+        ${gig.seller_avatar ? `<img src="${gig.seller_avatar}" alt="Seller" class="seller-avatar" onerror="this.style.display='none'">` : ''}
+        <div class="seller-info">
+          <h3>${sel}</h3>
+          <div class="seller-meta">
+            ${gig.seller_rating && gig.seller_rating !== 'N/A' ? `<span>⭐ ${gig.seller_rating}/5</span>` : ''}
+            ${gig.seller_level && gig.seller_level !== 'N/A' ? `<span>${gig.seller_level}</span>` : ''}
+            ${loc && loc !== 'N/A' ? `<span>📍 ${loc}</span>` : ''}
+            ${gig.seller_pro ? `<span class="seller-badge">Fiverr Pro</span>` : ''}
+            ${gig.seller_verified ? `<span class="seller-badge">Verified</span>` : ''}
+          </div>
+          ${gig.seller_story && gig.seller_story !== 'N/A' ? `<div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5;">${gig.seller_story}</div>` : ''}
+        </div>
+      </div>
+        `;
+      }
+
+      if (hasAnalysis) {
+        const swot = analysis.swot || {};
+        const scoreBreakdown = analysis.score_breakdown || {};
+        const recommendations = analysis.recommendations || [];
+        const seoAnalysis = analysis.seo_analysis || {};
+        const pricingAnalysis = analysis.pricing_analysis || {};
+        const packageAnalysis = analysis.package_analysis || {};
+        const descAudit = analysis.description_audit || {};
+        const sellerSignals = analysis.seller_signals || {};
+        const snapshot = analysis.gig_snapshot || {};
+
+        html += `
+      <div class="ai-dashboard">
+        <div class="ai-section-title">🔮 FiverrIQ RAG Analysis Dashboard</div>
+        
+        ${scoreBreakdown.seo !== undefined ? `
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+          <span class="tag" style="border-color:var(--accent2); color:var(--accent2);">SEO: ${scoreBreakdown.seo || 0}% (weight 25%)</span>
+          <span class="tag" style="border-color:var(--accent); color:var(--accent);">Pricing: ${scoreBreakdown.pricing || 0}% (weight 25%)</span>
+          <span class="tag" style="border-color:#a5b4fc; color:#a5b4fc;">Packages: ${scoreBreakdown.packages || 0}% (weight 20%)</span>
+          <span class="tag" style="border-color:#fbbf24; color:#fbbf24;">Description: ${scoreBreakdown.description || 0}% (weight 20%)</span>
+          <span class="tag" style="border-color:#f87171; color:#f87171;">Seller Signals: ${scoreBreakdown.seller_signals || 0}% (weight 10%)</span>
+        </div>
+        ` : ''}
+
+        <!-- SWOT Matrix -->
+        ${(swot.strengths || swot.weaknesses || swot.opportunities || swot.threats) ? `
+        <div class="card full" style="margin-bottom:24px;">
+          <div class="card-title">🧩 SWOT Analysis (Grounded in Market Data)</div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+            <div style="background:rgba(29, 191, 115, 0.05); border:1px solid rgba(29, 191, 115, 0.2); padding:14px; border-radius:10px;">
+              <div style="font-weight:700; color:var(--accent); font-size:12px; font-family:var(--font-mono); margin-bottom:8px;">STRENGTHS</div>
+              <ul style="padding-left:16px; margin:0; font-size:12px; color:var(--text); line-height:1.5;">
+                ${(swot.strengths || []).map(s => `<li>${s}</li>`).join('') || '<li>Data not available</li>'}
+              </ul>
+            </div>
+            <div style="background:rgba(239, 68, 68, 0.05); border:1px solid rgba(239, 68, 68, 0.2); padding:14px; border-radius:10px;">
+              <div style="font-weight:700; color:#f87171; font-size:12px; font-family:var(--font-mono); margin-bottom:8px;">WEAKNESSES</div>
+              <ul style="padding-left:16px; margin:0; font-size:12px; color:var(--text); line-height:1.5;">
+                ${(swot.weaknesses || []).map(w => `<li>${w}</li>`).join('') || '<li>Data not available</li>'}
+              </ul>
+            </div>
+            <div style="background:rgba(56, 189, 248, 0.05); border:1px solid rgba(56, 189, 248, 0.2); padding:14px; border-radius:10px;">
+              <div style="font-weight:700; color:var(--accent2); font-size:12px; font-family:var(--font-mono); margin-bottom:8px;">OPPORTUNITIES</div>
+              <ul style="padding-left:16px; margin:0; font-size:12px; color:var(--text); line-height:1.5;">
+                ${(swot.opportunities || []).map(o => `<li>${o}</li>`).join('') || '<li>Data not available</li>'}
+              </ul>
+            </div>
+            <div style="background:rgba(251, 191, 36, 0.05); border:1px solid rgba(251, 191, 36, 0.2); padding:14px; border-radius:10px;">
+              <div style="font-weight:700; color:#fbbf24; font-size:12px; font-family:var(--font-mono); margin-bottom:8px;">THREATS</div>
+              <ul style="padding-left:16px; margin:0; font-size:12px; color:var(--text); line-height:1.5;">
+                ${(swot.threats || []).map(t => `<li>${t}</li>`).join('') || '<li>Data not available</li>'}
+              </ul>
+            </div>
+          </div>
+        </div>
+        ` : ''}
+
+        <!-- SEO & Pricing Deep Dives Grid -->
+        <div class="ai-grid">
+          <div class="card cohort-card">
+            <div class="card-title">🔍 SEO & Title Optimization</div>
+            <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
+              ${seoAnalysis.suggested_title ? `
+              <div>
+                <div style="font-size:10px; font-family:var(--font-mono); color:var(--accent2); text-transform:uppercase; margin-bottom:4px;">Suggested Optimized Title</div>
+                <div style="font-weight:600; color:var(--accent); background:rgba(29,191,115,0.08); padding:8px 12px; border-radius:8px;">${seoAnalysis.suggested_title}</div>
+              </div>
+              ` : ''}
+              ${seoAnalysis.missing_keywords && seoAnalysis.missing_keywords.length > 0 ? `
+              <div>
+                <div style="font-size:10px; font-family:var(--font-mono); color:#f87171; text-transform:uppercase; margin-bottom:6px;">Missing High-Volume Competitor Keywords</div>
+                <div class="tag-cloud">
+                  ${seoAnalysis.missing_keywords.map(kw => `<span class="tag" style="border-color:rgba(239,68,68,0.3); color:#f87171;">${kw}</span>`).join('')}
+                </div>
+              </div>
+              ` : ''}
+              ${seoAnalysis.current_keywords && seoAnalysis.current_keywords.length > 0 ? `
+              <div>
+                <div style="font-size:10px; font-family:var(--font-mono); color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Currently Ranked Keywords</div>
+                <div class="tag-cloud">
+                  ${seoAnalysis.current_keywords.map(kw => `<span class="tag">${kw}</span>`).join('')}
+                </div>
+              </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="card action-card">
+            <div class="card-title">💰 Pricing vs Market Median</div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:6px;">
+                <span style="color:var(--muted);">Market Range (USD):</span>
+                <span style="font-family:var(--font-mono); font-weight:600;">$${pricingAnalysis.market_min || 0} - $${pricingAnalysis.market_max || 0} (Median: $${pricingAnalysis.market_median || 0})</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:6px;">
+                <span style="color:var(--muted);">Market Position:</span>
+                <span style="font-weight:600; color:var(--accent2);">${pricingAnalysis.position || 'N/A'}</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:4px;">
+                <div style="background:var(--bg3); padding:8px; border-radius:6px; text-align:center;">
+                  <div style="font-size:10px; color:var(--muted);">Basic vs Median</div>
+                  <div style="font-weight:700; font-family:var(--font-mono);">${pricingAnalysis.basic_vs_median_pct || 0}%</div>
+                </div>
+                <div style="background:var(--bg3); padding:8px; border-radius:6px; text-align:center;">
+                  <div style="font-size:10px; color:var(--muted);">Standard vs Median</div>
+                  <div style="font-weight:700; font-family:var(--font-mono);">${pricingAnalysis.standard_vs_median_pct || 0}%</div>
+                </div>
+                <div style="background:var(--bg3); padding:8px; border-radius:6px; text-align:center;">
+                  <div style="font-size:10px; color:var(--muted);">Premium vs Median</div>
+                  <div style="font-weight:700; font-family:var(--font-mono);">${pricingAnalysis.premium_vs_median_pct || 0}%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description & Seller Signals Row -->
+        <div class="ai-grid">
+          <div class="card">
+            <div class="card-title">📝 Description Audit</div>
+            <div style="font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:8px;">
+              <div><strong>Word Count:</strong> ${descAudit.word_count || 'N/A'} words</div>
+              <div><strong>Structure Score:</strong> ${descAudit.structure_score || 0}/100</div>
+              ${descAudit.improvements && descAudit.improvements.length > 0 ? `
+              <div style="margin-top:4px;">
+                <div style="font-size:10px; font-family:var(--font-mono); color:var(--muted); text-transform:uppercase; margin-bottom:4px;">Recommended Copy Fixes</div>
+                <ul style="padding-left:16px; margin:0; font-size:12px;">
+                  ${descAudit.improvements.map(imp => `<li>${imp}</li>`).join('')}
+                </ul>
+              </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">👤 Seller Signals vs Market</div>
+            <div style="font-size:13px; display:flex; flex-direction:column; gap:8px;">
+              <div><strong>Rating vs Market:</strong> ${sellerSignals.rating_vs_market || 'Data not available'}</div>
+              <div><strong>Response Time vs Market:</strong> ${sellerSignals.response_time_vs_market || 'Data not available'}</div>
+              <div><strong>Order Completion vs Market:</strong> ${sellerSignals.completion_vs_market || 'Data not available'}</div>
+              <div><strong>Repeat Buyers vs Market:</strong> ${sellerSignals.repeat_buyers_vs_market || 'Data not available'}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prioritized Recommendations Table -->
+        ${recommendations.length > 0 ? `
+        <div class="card full" style="margin-bottom:24px; width:100%;">
+          <div class="card-title">⚡ Prioritized Recommendations (Ranked by Impact)</div>
+          <div style="overflow-x:auto;">
+            <table class="task-table">
+              <thead>
+                <tr>
+                  <th style="width:6%;">Rank</th>
+                  <th style="width:20%;">Action</th>
+                  <th style="width:20%;">Current → Target</th>
+                  <th style="width:12%;">Impact</th>
+                  <th style="width:42%;">Data-Backed Justification</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${recommendations.map(rec => `
+                  <tr>
+                    <td style="font-family:var(--font-mono); font-weight:700; color:var(--accent2); text-align:center;">#${rec.rank || 1}</td>
+                    <td style="font-weight:600; color:var(--text);">${rec.action || 'Action'}</td>
+                    <td style="font-size:12px; color:var(--muted); font-family:var(--font-mono);">${rec.current || 'Current'} → <span style="color:var(--accent);">${rec.target || 'Target'}</span></td>
+                    <td>
+                      <span class="priority-badge ${
+                        (rec.impact || '').toLowerCase() === 'high' ? 'priority-high' :
+                        (rec.impact || '').toLowerCase() === 'medium' ? 'priority-medium' : 'priority-low'
+                      }">${rec.impact || 'Medium'}</span>
+                    </td>
+                    <td style="font-size:12px; line-height:1.5; color:var(--text);">${rec.justification || 'N/A'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        ` : ''}
+
+        <!-- Ready-to-Use Copy-Paste Assets Section -->
+        ${(analysis.copy_paste_assets) ? `
+        <div class="ai-section-title">📋 Ready-to-Use Optimized Copy-Paste Assets</div>
+        
+        <div class="card full" style="margin-bottom:24px;">
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>📌 Optimized Gig Title</span>
+            <button class="example-link" style="background:var(--accent); color:#0b1220; font-weight:700;" onclick="copyText(\`${(analysis.copy_paste_assets.title || '').replace(/`/g, '\\`')}\`, this)">📋 Copy Title</button>
+          </div>
+          <div style="font-size:15px; font-weight:600; color:var(--accent2); background:var(--bg3); padding:12px 16px; border-radius:10px; border:1px solid var(--border2);">
+            ${analysis.copy_paste_assets.title || 'Data not available'}
+          </div>
+        </div>
+
+        ${analysis.copy_paste_assets.packages ? `
+        <div class="card full" style="margin-bottom:24px;">
+          <div class="card-title">📦 Optimized Copy-Paste Package Tiers</div>
+          <div class="packages-grid">
+            ${['basic', 'standard', 'premium'].map(tier => {
+              const pkg = analysis.copy_paste_assets.packages[tier] || {};
+              const tierName = tier.toUpperCase();
+              const pkgText = `${pkg.title || tierName}\nPrice: $${pkg.price || 0} | Delivery: ${pkg.delivery_days || 1} day(s) | Revisions: ${pkg.revisions || 1}\n\nDescription:\n${pkg.description || ''}\n\nFeatures:\n${(pkg.features || []).map(f => '- ' + f).join('\n')}`;
+              return `
+                <div class="package" style="position:relative; background:var(--bg2);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <div class="package-name" style="color:var(--accent);">${tierName}: ${pkg.title || ''}</div>
+                    <button class="example-link" onclick="copyText(\`${pkgText.replace(/`/g, '\\`')}\`, this)">📋 Copy</button>
+                  </div>
+                  <div class="package-details" style="font-size:13px; line-height:1.6;">
+                    <div>💰 <strong>$${pkg.price || 0}</strong> &nbsp;|&nbsp; ⏱️ ${pkg.delivery_days || 1}d &nbsp;|&nbsp; 🔄 ${pkg.revisions || 1} rev</div>
+                    <div style="margin-top:6px; color:var(--text);">${pkg.description || ''}</div>
+                    ${pkg.features && pkg.features.length > 0 ? `
+                      <ul style="padding-left:16px; margin:8px 0 0 0; font-size:12px; color:var(--muted);">
+                        ${pkg.features.map(f => `<li>${f}</li>`).join('')}
+                      </ul>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        ` : ''}
+
+        ${analysis.copy_paste_assets.description ? `
+        <div class="card full" style="margin-bottom:24px;">
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>📝 Optimized Complete Description</span>
+            <button class="example-link" style="background:var(--accent); color:#0b1220; font-weight:700;" onclick="copyText(\`${(analysis.copy_paste_assets.description || '').replace(/`/g, '\\`')}\`, this)">📋 Copy Full Description</button>
+          </div>
+          <div style="font-size:13px; color:var(--text); line-height:1.7; white-space:pre-wrap; background:var(--bg3); padding:16px; border-radius:12px; border:1px solid var(--border2); max-height:400px; overflow-y:auto;">${analysis.copy_paste_assets.description}</div>
+        </div>
+        ` : ''}
+        ` : ''}
+      </div>
+        `;
+      }
+
+      html += `
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">📊 Gig Metrics</div>
+          <div class="stat-list">
+            <div class="stat-item"><span class="stat-key">Gig Rating</span><span class="stat-val">${gig.rating || 'N/A'}/5</span></div>
+            <div class="stat-item"><span class="stat-key">Reviews</span><span class="stat-val">${gig.reviews_count || '0'}</span></div>
+            <div class="stat-item"><span class="stat-key">Orders</span><span class="stat-val">${gig.total_orders || '0'}</span></div>
+            <div class="stat-item"><span class="stat-key">Seller Orders</span><span class="stat-val">${gig.seller_orders_completed || 'N/A'}</span></div>
+            <div class="stat-item"><span class="stat-key">Response Time</span><span class="stat-val">${gig.seller_response_time || 'N/A'}</span></div>
+          </div>
+        </div>
+      `;
+
+      if (hasAnalysis) {
+        html += `
+        <div class="card">
+          <div class="card-title">💪 Strengths</div>
+          <div class="insight-list">
+            ${strengths.map(s => `<div class="insight-item"><span class="insight-icon good">✓</span><span>${s}</span></div>`).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      if (gig.packages && gig.packages.length > 0) {
+        html += `
+        <div class="card full">
+          <div class="card-title">📦 Pricing Packages</div>
+          <div class="packages-grid">
+            ${gig.packages.map(pkg => `
+              <div class="package">
+                <div class="package-name">${pkg.name || 'Package'}</div>
+                <div class="package-details">
+                  <div>💰 ${pkg.price || 'N/A'}</div>
+                  <div>⏱️ ${pkg.delivery_days || 'N/A'} days</div>
+                  ${pkg.revisions ? `<div>🔄 ${pkg.revisions} revisions</div>` : ''}
+                ${pkg.feature_labels && pkg.feature_labels.length ? `<div>✓ ${pkg.feature_labels.join(', ')}</div>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      html += `
+        <div class="card">
+          <div class="card-title">🏷️ Tags & Keywords</div>
+          <div class="tag-cloud">
+            ${gig.tags && gig.tags.length ? gig.tags.map(t => `<span class="tag">${t}</span>`).join('') : '<span style="color:var(--muted);font-size:12px;">No tags found.</span>'}
+          </div>
+        </div>
+      `;
+
+      if (hasAnalysis) {
+        html += `
+        <div class="card">
+          <div class="card-title">⚠️ Improvements</div>
+          <div class="insight-list">
+            ${improvements.map(imp => `<div class="insight-item"><span class="insight-icon warn">!</span><span>${imp}</span></div>`).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      if (gig.extras && gig.extras.length > 0) {
+        html += `
+        <div class="card full">
+          <div class="card-title">🎁 Service Extras</div>
+          <div class="stat-list">
+            ${gig.extras.map(ex => `
+              <div class="stat-item">
+                <span class="stat-key">${ex.title || 'Extra'}</span>
+                <span class="stat-val">${ex.price || 'N/A'} ${ex.duration ? '(' + ex.duration + ')' : ''}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      if (gig.description && gig.description !== 'N/A') {
+        html += `
+        <div class="card full">
+          <div class="card-title">📝 Description</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.7;">${gig.description.substring(0, 2000)}${gig.description.length > 2000 ? '...' : ''}</div>
+        </div>
+        `;
+      }
+
+      if (gig.faqs && gig.faqs.length > 0) {
+        html += `
+        <div class="card full">
+          <div class="card-title">❓ FAQs (${gig.faqs.length})</div>
+          <div class="faq-list">
+            ${gig.faqs.map((faq, i) => `
+              <div class="faq-item" onclick="this.classList.toggle('open')">
+                <div class="faq-q">${faq.question || 'Q'}</div>
+                <div class="faq-a">${faq.answer || 'A'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      if (gig.reviews && gig.reviews.length > 0) {
+        html += `
+        <div class="card full">
+          <div class="card-title">⭐ Recent Reviews (${gig.reviews.length})</div>
+          <div style="display:grid;gap:10px;">
+            ${gig.reviews.slice(0, 5).map(rev => `
+              <div class="review-item">
+                <div class="review-header">
+                  <span class="review-name">${rev.reviewer || 'Anonymous'}</span>
+                  <span class="review-rating">${rev.rating || 'N/A'}/5</span>
+                </div>
+                <div class="review-text">"${(rev.comment || '').substring(0, 200)}${(rev.comment || '').length > 200 ? '...' : ''}"</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      if (hasAnalysis) {
+        html += `
+        <div class="card full">
+          <div class="card-title">💡 Insights & Recommendations</div>
+          <div class="insight-list">
+            ${insights.map(ins => `<div class="insight-item"><span class="insight-icon info">→</span><span>${ins}</span></div>`).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      if (gig.seller_gigs && gig.seller_gigs.length > 0) {
+        html += `
+        <div class="card full">
+          <div class="card-title">🔗 Other Gigs from ${sel}</div>
+          <div class="gig-list">
+            ${gig.seller_gigs.map(g => `
+              <div class="gig-item">
+                <span class="gig-item-title">${g.title || 'Gig'}</span>
+                <span class="gig-item-price">${g.rating || 'N/A'} ⭐</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        `;
+      }
+
+      html += `
+      </div>
+    </div>
+      `;
+
+      document.getElementById('results').innerHTML = html;
+      document.getElementById('results').classList.add('active');
+      if (hasAnalysis) {
+        animateScore(score);
+      }
+    }
+
+    async function loadGigData() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) {
+        showError('Please enter a Fiverr gig URL.');
+        return;
+      }
+
+      const loadBtn = document.getElementById('loadBtn');
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      if (loadBtn) {
+        loadBtn.disabled = true;
+        loadBtn.textContent = 'Loading...';
+      }
+      if (analyzeBtn) {
+        analyzeBtn.disabled = true;
+      }
+
+      showLoader();
+      document.getElementById('loaderText').textContent = 'Fetching gig data...';
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/load-gig`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        const result = await resp.json();
+        hideLoader();
+
+        if (!resp.ok || !result.success || result.error) {
+          showError(result.error || 'Failed to load gig data.');
+          return;
+        }
+
+        renderGig(result.gig, null);
+      } catch (err) {
+        hideLoader();
+        showError('Connection failed. Ensure Flask is running: python app.py');
+        console.error(err);
+      } finally {
+        if (loadBtn) {
+          loadBtn.disabled = false;
+          loadBtn.textContent = 'Load Gig Data';
+        }
+        if (analyzeBtn) {
+          analyzeBtn.disabled = false;
+        }
+      }
+    }
+
+    async function analyze() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) {
+        showError('Please enter a Fiverr gig URL.');
+        return;
+      }
+
+      const loadBtn = document.getElementById('loadBtn');
+      const btn = document.getElementById('analyzeBtn');
+      if (loadBtn) {
+        loadBtn.disabled = true;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Analyzing...';
+
+      showLoader();
+      document.getElementById('loaderText').textContent = 'Analyzing gig insights...';
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/analyze`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        const result = await resp.json();
+
+        console.log("RESULT:", result);
+        console.log("DATA:", result.data);
+        console.log("ANALYSIS:", result.analysis);
+
+        hideLoader();
+
+        if (!resp.ok || result.error) {
+          showError(result.error || 'Unknown error occurred.');
+          return;
+        }
+
+        if (result.type === 'gig') {
+          renderGig(result.data, result.analysis);
+        } else if (result.type === 'profile') {
+          renderProfile(result.profile, result.analysis);
+        } else {
+          showError('Could not determine URL type. Please ensure it is a valid Fiverr URL.');
+        }
+      } catch (err) {
+        hideLoader();
+        showError('Connection failed. Ensure Flask is running: python app.py');
+        console.error(err);
+      } finally {
+        if (loadBtn) {
+          loadBtn.disabled = false;
+        }
+        btn.disabled = false;
+        btn.textContent = 'Analyze & Suggest →';
+      }
+    }
+
+    document.getElementById('urlInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') analyze();
+    });
+  </script>
+</body>
+
+</html>
