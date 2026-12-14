@@ -46,7 +46,8 @@ export interface FiverrReview {
 }
 
 export interface FiverrGig {
-  capture_source?: 'stored' | 'browser';
+  capture_id?: string;
+  capture_source?: 'stored' | 'browser' | 'html-import';
   title?: string;
   images?: string[];
   price?: number;
@@ -144,6 +145,7 @@ export interface FiverrCopyPasteAssets {
 }
 
 export interface FiverrGigAnalysisData {
+  mode?: 'local';
   score?: number;
   grade?: string;
   grade_label?: string;
@@ -206,6 +208,8 @@ export interface LinkedInEducationItem {
 }
 
 export interface LinkedInProfile {
+  captured_at?: string;
+  capture_source?: string;
   capture_id?: number;
   full_name?: string;
   profile_image_url?: string | null;
@@ -275,6 +279,9 @@ export interface LinkedInProfileSignals {
 }
 
 export interface LinkedInAnalysisData {
+  mode?: 'local';
+  criteria?: Record<string, {score: number; reason: string}>;
+  score_coverage?: number;
   overall_score?: number;
   score_breakdown?: LinkedInScoreBreakdown;
   headline_analysis?: LinkedInHeadlineAnalysis;
@@ -297,6 +304,17 @@ export interface LinkedInAnalyzeResponse {
 // ==========================================
 
 export interface UpworkProfile {
+  captured_at?: string;
+  capture_source?: string;
+  duplicate_ending?: boolean;
+  raw_json?: {
+    data?: {
+      portfolio?: (string | { title?: string; name?: string; description?: string; role?: string })[];
+      workHistory?: (string | {title?: string; description?: string; feedbackDescription?: string})[];
+      totalHours?: string | number;
+    };
+    sectionCounts?: Record<string, { reported?: number; loaded?: number }>;
+  };
   full_name?: string;
   profile_image_url?: string | null;
   headline?: string;
@@ -324,10 +342,21 @@ export interface UpworkLoadResponse {
 }
 
 export interface UpworkAnalysis {
-  mode?: 'capture_only';
+  synthetic_examples?: {
+    headline: string;
+    main_skill: string;
+    subskill: string;
+    shared_skills: string[];
+    opening: string;
+  }[];
+  portfolio_review?: {title: string; skills: string[]; tip: string}[];
+  mode?: 'ai' | 'local' | 'hybrid' | 'capture_only';
+  score_coverage?: number;
+  recommendations?: Recommendation[];
+  swot?: SWOT;
   suggested_skills?: { name: string; reason: string }[];
   score: number | null;
-  criteria: Record<string, { score: number | null; weight: number; reason: string }>;
+  criteria: Record<string, { score: number | null; weight: number; reason: string; source?: string; passed?: string[] }>;
   strengths: string[];
   improvements: string[];
   unavailable: string[];

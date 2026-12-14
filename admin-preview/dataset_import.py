@@ -18,7 +18,7 @@ from psycopg2.extras import Json
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scrapper")]
-LIMIT = 250
+LIMIT = 5000
 DESTINATIONS = {
     "linkedin": "LinkedIn cohort profiles",
     "upwork": "Upwork profile benchmarks",
@@ -64,6 +64,9 @@ def columns(rows):
     header = next((row for row in rows if any(cell not in (None, "") for cell in row)), None)
     if not header:
         return []
+    header = list(header)
+    while header and key(header[-1]) == "":
+        header.pop()
     headings = [key(cell) for cell in header]
     if len(headings) > 100 or not all(headings) or len(set(headings)) != len(headings):
         raise ValueError("Use up to 100 distinct, non-empty column headers.")
@@ -71,6 +74,11 @@ def columns(rows):
     for row in rows:
         if not any(cell not in (None, "") for cell in row):
             continue
+        row = list(row)
+        if len(row) > len(headings) and all(cell in (None, "") for cell in row[len(headings):]):
+            row = row[:len(headings)]
+        if len(row) < len(headings):
+            row.extend([None] * (len(headings) - len(row)))
         if len(row) != len(headings):
             raise ValueError("Every populated row must match the header's column count.")
         result.append(dict(zip(headings, row)))
@@ -91,7 +99,7 @@ def records(filename, data, platform):
         if suffix == ".xlsx":
             from openpyxl import load_workbook
             with ZipFile(io.BytesIO(data)) as archive:
-                if len(archive.infolist()) > 1000 or sum(item.file_size for item in archive.infolist()) > 35 * 1024 * 1024:
+                if len(archive.infolist()) > 1000 or sum(item.file_size for item in archive.infolist()) > 128 * 1024 * 1024:
                     raise ValueError("The expanded workbook is too large.")
             workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True, keep_links=False)
             try:
@@ -117,9 +125,20 @@ def records(filename, data, platform):
         finally:
             workbook.release_resources()
 
-    source = data.decode("utf-8-sig")
-    if suffix in {".csv", ".tsv"}:
-        return columns(csv.reader(io.StringIO(source), delimiter="\t" if suffix == ".tsv" else ",", strict=True))
+    try:
+        source = data.decode("utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
+    except UnicodeDecodeError:
+        if suffix not in {".csv", ".tsv", ".txt"}:
+            raise ValueError("Save the dataset as UTF-8 and try again.") from None
+        source = data.decode("cp1252")
+    if suffix in {".csv", ".tsv", ".txt"}:
+        default = "\t" if suffix == ".tsv" else ","
+        first_line = next((line for line in source.splitlines() if line.strip()), "")
+        try:
+            delimiter = csv.Sniffer().sniff(first_line, delimiters=",;\t|").delimiter
+        except csv.Error:
+            delimiter = default
+        return columns(csv.reader(io.StringIO(source), delimiter=delimiter, strict=True))
     if suffix in {".jsonl", ".ndjson"}:
         return [json.loads(line) for line in source.splitlines() if line.strip()]
     if suffix == ".json":
@@ -162,7 +181,7 @@ def records(filename, data, platform):
                     if isinstance(person, dict) and person.get("@type") == "Person":
                         result.append({**person, "url": person.get("url") or person.get("@id")})
         return result
-    raise ValueError("Choose CSV, TSV, Excel, JSON, JSONL, or HTML.")
+    raise ValueError("Unsupported file type. Choose CSV, TSV, delimited TXT, XLSX, XLS, JSON, JSONL, or HTML.")
 
 
 def canonical_url(platform, value):
@@ -207,7 +226,7 @@ def normalize(row, platform):
             raise ValueError(f"{name.title()} must be a non-negative integer.")
         return number
 
-    url = canonical_url(platform, pick(f"{platform}_url", "gig_url", "profile_url", "source_url", "url"))
+    url = canonical_url(platform, pick(f"{platform}_url", "gig_url", "profile_url", "source_url", "profile_link", "gig_link", "link", "url"))
     description = text(pick("summary", "about", "overview", "description_full", "description"))
     title = text(pick("headline", "job_title", "professional_headline", "title", "gig_title"), 240)
     if platform == "fiverr":
@@ -262,11 +281,24 @@ def normalize(row, platform):
 def stage(payload):
     platform = payload["platform"]
     raw = base64.b64decode(payload["data"], validate=True)
-    if len(raw) > 5 * 1024 * 1024:
-        raise ValueError("Files must be at most 5 MB.")
+    if len(raw) > 25 * 1024 * 1024:
+        raise ValueError("Files must be at most 25 MB.")
     rows = records(payload["filename"], raw, platform)
-    if not isinstance(rows, list) or not rows or len(rows) > LIMIT:
-        raise ValueError(f"Provide between 1 and {LIMIT} dataset rows.")
+    if not isinstance(rows, list):
+        raise ValueError("Expected a list of dataset records.")
+    if not rows:
+        if Path(payload["filename"]).suffix.lower() in {".html", ".htm"}:
+            raise ValueError(
+                "No dataset records were found in this HTML file. "
+                "Use an HTML table with a profile or gig URL column, "
+                "or export your records as CSV or JSON."
+            )
+        raise ValueError(
+            "No data rows were found. Include at least one populated record below "
+            "the headers, or provide a non-empty JSON dataset."
+        )
+    if len(rows) > LIMIT:
+        raise ValueError(f"This file contains {len(rows)} records. Split it into files of at most {LIMIT} records.")
     clean = {}
     errors = []
     duplicates = 0

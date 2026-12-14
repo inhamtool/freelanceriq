@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { FAQItem } from '../../content/guides/fiverrGuide';
 
 interface GuideFAQProps {
@@ -11,7 +11,7 @@ interface GuideFAQProps {
 export const GuideFAQ: React.FC<GuideFAQProps> = ({
   faqs,
   title = 'Frequently Asked Questions',
-  subtitle = 'Official rules, character limits, and strategy answers for Fiverr sellers.',
+  subtitle = 'Official rules, character limits, and strategy answers.',
 }) => {
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || null);
 
@@ -20,38 +20,32 @@ export const GuideFAQ: React.FC<GuideFAQProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="space-y-1">
-        <h3 className="text-xl md:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-emerald-400" />
-          {title}
-        </h3>
-        <p className="text-xs md:text-sm text-slate-400">{subtitle}</p>
+        <h3 className="text-xl font-bold text-txt-primary tracking-tight">{title}</h3>
+        <p className="text-sm text-txt-secondary">{subtitle}</p>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-app-border border-y border-app-border">
         {faqs.map((faq) => {
           const isOpen = openId === faq.id;
           return (
-            <div
-              key={faq.id}
-              className="border border-slate-800 rounded-xl bg-slate-950/60 overflow-hidden transition-colors"
-            >
+            <div key={faq.id}>
               <button
                 onClick={() => toggle(faq.id)}
                 type="button"
-                className="w-full text-left p-4 flex items-center justify-between gap-4 font-semibold text-xs md:text-sm text-white hover:text-emerald-400 transition-colors cursor-pointer"
+                className="w-full text-left py-4 min-h-[52px] flex items-center justify-between gap-4 font-semibold text-base text-txt-primary hover:text-primary-text transition-colors cursor-pointer"
                 aria-expanded={isOpen}
               >
                 <span>{faq.question}</span>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${
-                    isOpen ? 'rotate-180 text-emerald-400' : ''
+                  className={`w-4 h-4 text-txt-tertiary transition-transform duration-150 shrink-0 ${
+                    isOpen ? 'rotate-180 text-primary-text' : ''
                   }`}
                 />
               </button>
               {isOpen && (
-                <div className="px-4 pb-4 pt-1 text-xs md:text-sm text-slate-300 border-t border-slate-800/60 leading-relaxed bg-slate-900/40">
+                <div className="pb-4 pr-6 text-[15px] text-txt-secondary leading-[1.65]">
                   {faq.answer}
                 </div>
               )}

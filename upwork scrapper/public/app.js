@@ -10,7 +10,14 @@ $('linkedin-connect').onclick=async()=>{
   catch(error){$('linkedin-status').textContent='Could not copy the pairing code: '+error.message;}
 };
 $('extension-refresh').onclick=()=>{window.dispatchEvent(new Event('profile-vault-poll'));setTimeout(()=>refreshExtension().catch(()=>{}),1000);};
-refreshExtension().catch(error=>{$('linkedin-status').textContent=error.message;});
+function checkConnection(){
+  if(document.hidden)return;
+  window.dispatchEvent(new Event('profile-vault-poll'));
+  setTimeout(()=>refreshExtension().catch(()=>{$('linkedin-status').textContent='Waiting for the local Vault service…';}),500);
+}
+checkConnection();
+setInterval(checkConnection,20000);
+document.addEventListener('visibilitychange',checkConnection);
 const text = (tag,value,cls) => { const el=document.createElement(tag); el.textContent=value; if(cls) el.className=cls; return el; };
 const label = key => key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
 function displayValue(value) {

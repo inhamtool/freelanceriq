@@ -50,13 +50,12 @@ sequenceDiagram
 
 Start the FastAPI backend from the repository root:
 ```powershell
-cd "D:\developing rag\linkdin_rag"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Start the integrated LinkedIn/Upwork scraper separately:
 ```powershell
-cd "D:\developing rag\linkdin_rag\upwork scrapper"
+Set-Location '.\upwork scrapper'
 npm start
 ```
 

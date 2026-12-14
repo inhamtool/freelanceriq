@@ -74,10 +74,12 @@ try {
   assert.equal((await page.request.get(origin+'/api/extension/pairing',{headers:{Origin:'http://localhost:5173'}})).status(),403);
   const pairing=await (await page.request.get(origin+'/api/extension/pairing')).json();
   const extensionHeaders={'X-Profile-Vault-Key':pairing.key,Origin:'chrome-extension://'+'a'.repeat(32)};
-  assert.equal((await page.request.get(origin+'/api/extension/next',{headers:extensionHeaders})).status(),200);
+  const version=(await (await page.request.get(origin+'/api/linkedin/status')).json()).expectedVersion;
+  const next=origin+'/api/extension/next?v='+version;
+  assert.equal((await page.request.get(next,{headers:extensionHeaders})).status(),200);
   const queued=page.request.post(origin+'/api/extract',{data:{url:'https://www.linkedin.com/in/ui-fixture/'}});
   let job;
-  for(let attempt=0;attempt<30;attempt++){job=(await (await page.request.get(origin+'/api/extension/next',{headers:extensionHeaders})).json()).job;if(job)break;}
+  for(let attempt=0;attempt<30;attempt++){job=(await (await page.request.get(next,{headers:extensionHeaders})).json()).job;if(job)break;}
   assert.ok(job);
   assert.equal((await page.request.post(origin+'/api/extension/result',{headers:extensionHeaders,data:{id:job.id,url:job.url,html:linkedHtml}})).status(),200);
   const queuedResponse=await queued;assert.equal(queuedResponse.status(),201);const extensionRecord=await queuedResponse.json();assert.equal(extensionRecord.method,'browser-extension');assert.equal(extensionRecord.data.name,'LinkedIn Fixture');

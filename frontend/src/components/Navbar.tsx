@@ -1,69 +1,86 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Zap,
-  LayoutDashboard,
-  Sparkles,
-  Briefcase,
-  History,
-  Info,
   Menu,
   X,
   User as UserIcon,
   Settings,
   LogOut,
   ChevronDown,
-  BookOpen
+  BookOpen,
+  Briefcase,
+  LayoutDashboard,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from './ThemeToggle';
+import { BrandLogo } from './BrandLogo';
+import { LinkedInIcon } from './icons/LinkedInIcon';
+
+function AdminLink() {
+  if (!['127.0.0.1', 'localhost'].includes(window.location.hostname)) return null;
+  return (
+    <a href="http://127.0.0.1:5180/dashbord" target="_blank" rel="noopener noreferrer"
+      title="Open Control Center in a new tab"
+      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-app-border px-3 text-sm font-semibold text-txt-primary hover:bg-surface-2 hover:border-control-border transition-colors">
+      <LayoutDashboard aria-hidden="true" className="hidden min-[420px]:block w-4 h-4 text-primary-text" />
+      Admin
+    </a>
+  );
+}
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [guidesDropdownOpen, setGuidesDropdownOpen] = useState(false);
+  const [productOpen, setProductOpen] = useState(false);
+  const [guidesOpen, setGuidesOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const productRef = useRef<HTMLDivElement>(null);
   const guidesRef = useRef<HTMLDivElement>(null);
-  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
 
-  // 1. (b) Close dropdowns & mobile menu on route change
   useEffect(() => {
-    setDropdownOpen(false);
-    setGuidesDropdownOpen(false);
+    setProductOpen(false);
+    setGuidesOpen(false);
+    setUserMenuOpen(false);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
-  // 1. (a) Close on click outside & (c) Close on Escape key
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownOpen(false);
+      const target = event.target as Node;
+      if (productRef.current && !productRef.current.contains(target)) {
+        setProductOpen(false);
       }
-      if (guidesRef.current && !guidesRef.current.contains(event.target as Node)) {
-        setGuidesDropdownOpen(false);
+      if (guidesRef.current && !guidesRef.current.contains(target)) {
+        setGuidesOpen(false);
       }
-      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setUserMenuOpen(false);
+      }
+      if (mobileDrawerRef.current && !mobileDrawerRef.current.contains(target)) {
         setMobileMenuOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setDropdownOpen(false);
-        setGuidesDropdownOpen(false);
+        setProductOpen(false);
+        setGuidesOpen(false);
+        setUserMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
-
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
@@ -71,140 +88,224 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const handleLogout = async () => {
-    setDropdownOpen(false);
-    setGuidesDropdownOpen(false);
+    setUserMenuOpen(false);
     setMobileMenuOpen(false);
     await logout();
     navigate('/login');
   };
 
-  const navItems = [
-    { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/fiverr', label: 'Analysis', icon: Sparkles },
-    { path: '/upwork', label: 'Upwork', icon: Briefcase },
-    { path: '/history', label: 'History', icon: History },
-    { path: '/about', label: 'About', icon: Info },
-  ];
+  const handleSectionAnchor = (hash: string) => {
+    setProductOpen(false);
+    setGuidesOpen(false);
+    setMobileMenuOpen(false);
+    if (hash === 'how-it-works') {
+      navigate('/architecture');
+      return;
+    }
+    if (location.pathname === '/') {
+      const el = document.getElementById(hash);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    navigate(`/#${hash}`);
+  };
 
   const getInitials = (name?: string) => {
     if (!name) return 'U';
-    const parts = name.trim().split(' ');
+    const parts = name.trim().split(/\s+/);
     if (parts.length >= 2) {
       return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     }
     return name.slice(0, 2).toUpperCase();
   };
 
+  const isAnalyzerRoute = ['/linkedin', '/fiverr', '/upwork'].some((p) =>
+    location.pathname.startsWith(p)
+  );
+  const isGuideRoute = location.pathname.startsWith('/guides');
+
   return (
-    <header className="sticky top-0 z-50 bg-surface-1/80 backdrop-blur-md border-b border-app-border transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between">
-        {/* Brand Logo */}
-        <NavLink to="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-accent text-white flex items-center justify-center shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
-            <Zap className="w-5 h-5 fill-white" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-base md:text-lg tracking-tight text-txt-primary flex items-center gap-1.5">
-              LinkedIn RAG <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-soft text-accent border border-accent/20 font-mono">PRO</span>
-            </span>
-          </div>
-        </NavLink>
+    <header
+      ref={mobileDrawerRef}
+      className="sticky top-0 z-50 bg-surface-1/95 backdrop-blur-md border-b border-app-border"
+    >
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <Link to="/" className="shrink-0 rounded-lg focus-visible:outline-2" aria-label="FreelancerIQ Home">
+          <BrandLogo className="max-[380px]:[&>span]:hidden" />
+        </Link>
 
-        {/* Center Desktop Navigation with Framer Motion layoutId Pill */}
-        <nav className="hidden md:flex items-center gap-1 relative bg-surface-2/60 p-1.5 rounded-xl border border-app-border">
-          {navItems.map((item) => {
-            const isActive =
-              item.path === '/'
-                ? location.pathname === '/'
-                : location.pathname.startsWith(item.path);
-
-            const Icon = item.icon;
-
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={`relative px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors z-10 ${
-                  isActive ? 'text-txt-primary' : 'text-txt-secondary hover:text-txt-primary'
+        {/* Center Desktop Navigation */}
+        <nav className="hidden min-[960px]:flex items-center gap-1" aria-label="Main navigation">
+          {/* Product Dropdown */}
+          <div className="relative" ref={productRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setProductOpen((prev) => !prev);
+                setGuidesOpen(false);
+              }}
+              aria-expanded={productOpen}
+              className={`min-h-[40px] px-3.5 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                isAnalyzerRoute || productOpen
+                  ? 'bg-surface-2 text-txt-primary'
+                  : 'text-txt-secondary hover:text-txt-primary hover:bg-surface-2'
+              }`}
+            >
+              <span>Product</span>
+              <ChevronDown
+                className={`w-4 h-4 text-txt-tertiary transition-transform duration-150 ${
+                  productOpen ? 'rotate-180' : ''
                 }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="activeTabPill"
-                    className="absolute inset-0 bg-surface-1 rounded-lg border border-app-border shadow-sm -z-10"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-accent' : 'text-txt-tertiary'}`} />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
+              />
+            </button>
+
+            <AnimatePresence>
+              {productOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                  className="absolute left-0 mt-2 w-80 rounded-xl bg-surface-1 border border-app-border shadow-lg p-2 z-50 space-y-1"
+                >
+                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-txt-tertiary">
+                    Analyzers
+                  </div>
+
+                  <NavLink
+                    to="/linkedin"
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-primary-soft text-primary-text flex items-center justify-center shrink-0 mt-0.5">
+                      <LinkedInIcon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-txt-primary">LinkedIn Profile Optimizer</p>
+                      <p className="text-xs text-txt-tertiary">Skills, headline, About &amp; cohort gaps</p>
+                    </div>
+                  </NavLink>
+
+                  <NavLink
+                    to="/fiverr"
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-teal-soft text-teal flex items-center justify-center shrink-0 mt-0.5">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-txt-primary">Fiverr Gig Analyzer</p>
+                      <p className="text-xs text-txt-tertiary">SEO, pricing medians, packages &amp; SWOT</p>
+                    </div>
+                  </NavLink>
+
+                  <NavLink
+                    to="/upwork"
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-surface-2 text-txt-secondary border border-subtle-border flex items-center justify-center shrink-0 mt-0.5">
+                      <Briefcase className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-txt-primary">Upwork Profile Analyzer</p>
+                      <p className="text-xs text-txt-tertiary">Evidence review, skills &amp; copy drafts</p>
+                    </div>
+                  </NavLink>
+
+                  <div className="h-px bg-subtle-border my-1" />
+
+                  <button
+                    type="button"
+                    onClick={() => handleSectionAnchor('platforms')}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-primary-text hover:bg-primary-soft transition-colors cursor-pointer"
+                  >
+                    <span>Compare all three analyzers</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* How it works */}
+          <button
+            type="button"
+            onClick={() => handleSectionAnchor('how-it-works')}
+            className="min-h-[40px] px-3.5 py-2 rounded-lg text-sm font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 transition-colors cursor-pointer"
+          >
+            How it works
+          </button>
 
           {/* Guides Dropdown */}
           <div className="relative" ref={guidesRef}>
             <button
-              onClick={() => setGuidesDropdownOpen((prev) => !prev)}
               type="button"
-              className={`relative px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors z-10 cursor-pointer ${
-                location.pathname.startsWith('/guides') ? 'text-txt-primary' : 'text-txt-secondary hover:text-txt-primary'
+              onClick={() => {
+                setGuidesOpen((prev) => !prev);
+                setProductOpen(false);
+              }}
+              aria-expanded={guidesOpen}
+              className={`min-h-[40px] px-3.5 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                isGuideRoute || guidesOpen
+                  ? 'bg-surface-2 text-txt-primary'
+                  : 'text-txt-secondary hover:text-txt-primary hover:bg-surface-2'
               }`}
-              aria-expanded={guidesDropdownOpen}
-              aria-label="Guides Menu"
             >
-              {location.pathname.startsWith('/guides') && (
-                <motion.span
-                  layoutId="activeTabPill"
-                  className="absolute inset-0 bg-surface-1 rounded-lg border border-app-border shadow-sm -z-10"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-              <BookOpen className={`w-3.5 h-3.5 ${location.pathname.startsWith('/guides') ? 'text-accent' : 'text-txt-tertiary'}`} />
               <span>Guides</span>
-              <ChevronDown className={`w-3 h-3 text-txt-tertiary transition-transform duration-200 ${guidesDropdownOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                className={`w-4 h-4 text-txt-tertiary transition-transform duration-150 ${
+                  guidesOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
 
             <AnimatePresence>
-              {guidesDropdownOpen && (
+              {guidesOpen && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: -4 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: -4 }}
-                  transition={{ duration: 0.15, ease: 'easeOut' }}
-                  className="absolute left-0 mt-2 w-64 rounded-2xl bg-surface-1 border border-app-border shadow-2xl p-2 z-50 backdrop-blur-xl space-y-1"
+                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                  className="absolute left-0 mt-2 w-72 rounded-xl bg-surface-1 border border-app-border shadow-lg p-2 z-50 space-y-1"
                 >
-                  <div className="px-3 py-1 text-[10px] uppercase font-mono font-bold text-txt-tertiary tracking-wider">
-                    Seller Playbooks
+                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-txt-tertiary">
+                    Playbooks
                   </div>
 
                   <NavLink
                     to="/guides/fiverr-account-setup"
-                    onClick={() => setGuidesDropdownOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-txt-primary hover:bg-surface-2 rounded-xl transition-colors group"
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors"
                   >
-                    <span className="group-hover:text-emerald-400 transition-colors">Fiverr Account Setup</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">
-                      2026 Guide
-                    </span>
+                    <BookOpen className="w-4 h-4 text-teal shrink-0 mt-1" />
+                    <div>
+                      <p className="text-sm font-semibold text-txt-primary">Fiverr Account Setup</p>
+                      <p className="text-xs text-txt-tertiary">Username rules, 600-char bio &amp; gig SEO</p>
+                    </div>
                   </NavLink>
 
                   <NavLink
                     to="/guides/linkedin-profile-setup"
-                    onClick={() => setGuidesDropdownOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-txt-primary hover:bg-surface-2 rounded-xl transition-colors group"
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors"
                   >
-                    <span className="group-hover:text-sky-400 transition-colors">LinkedIn Profile Setup</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 font-bold">
-                      2026 Guide
-                    </span>
+                    <BookOpen className="w-4 h-4 text-primary-text shrink-0 mt-1" />
+                    <div>
+                      <p className="text-sm font-semibold text-txt-primary">LinkedIn Profile Setup</p>
+                      <p className="text-xs text-txt-tertiary">Headline formula, About &amp; STAR bullets</p>
+                    </div>
                   </NavLink>
 
-                  <div className="flex items-center justify-between px-3 py-2 text-xs font-medium text-txt-tertiary opacity-60 bg-surface-2/40 rounded-xl cursor-not-allowed">
-                    <span>Upwork Guide</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-medium">
-                      Coming Soon
-                    </span>
-                  </div>
+                  <NavLink
+                    to="/guides/upwork-profile-setup"
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-2 transition-colors"
+                  >
+                    <BookOpen className="w-4 h-4 text-upwork shrink-0 mt-1" />
+                    <div>
+                      <p className="text-sm font-semibold text-txt-primary">Upwork Profile Setup</p>
+                      <p className="text-xs text-txt-tertiary">Title, overview, skills &amp; portfolio</p>
+                    </div>
+                  </NavLink>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -212,68 +313,68 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Right Desktop Controls */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden min-[960px]:flex items-center gap-2.5 shrink-0">
+          <AdminLink />
           <ThemeToggle />
 
           {user ? (
-            <div className="relative" ref={dropdownRef}>
+            <div className="relative" ref={userMenuRef}>
               <button
-                onClick={() => setDropdownOpen((prev) => !prev)}
                 type="button"
-                className="flex items-center gap-2 p-1.5 rounded-xl bg-surface-2 border border-app-border hover:border-accent/40 transition-all cursor-pointer focus:outline-none"
-                aria-label="User menu"
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                aria-expanded={userMenuOpen}
+                aria-label="Account menu"
+                className="min-h-[40px] flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-lg bg-surface-2 border border-app-border hover:border-control-border transition-colors cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-accent-soft text-accent font-bold text-xs flex items-center justify-center border border-accent/20">
+                <span className="w-7 h-7 rounded-md bg-primary text-white text-xs font-bold flex items-center justify-center">
                   {getInitials(user.full_name)}
-                </div>
-                <span className="text-xs font-semibold text-txt-primary max-w-[120px] truncate">
+                </span>
+                <span className="text-sm font-semibold text-txt-primary max-w-[120px] truncate">
                   {user.full_name.split(' ')[0]}
                 </span>
-                <ChevronDown className={`w-3.5 h-3.5 text-txt-tertiary transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-txt-tertiary transition-transform duration-150 ${
+                    userMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
 
-              {/* User Avatar Dropdown Menu */}
               <AnimatePresence>
-                {dropdownOpen && (
+                {userMenuOpen && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: -4 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: -4 }}
-                    transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-surface-1 border border-app-border shadow-2xl p-2 z-50 backdrop-blur-xl"
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.14, ease: 'easeOut' }}
+                    className="absolute right-0 mt-2 w-56 rounded-xl bg-surface-1 border border-app-border shadow-lg p-1.5 z-50"
                   >
-                    <div className="px-3 py-2.5">
-                      <p className="text-xs font-bold text-txt-primary truncate">{user.full_name}</p>
-                      <p className="text-[11px] text-txt-tertiary truncate">{user.email}</p>
+                    <div className="px-3 py-2">
+                      <p className="text-sm font-semibold text-txt-primary truncate">{user.full_name}</p>
+                      <p className="text-xs text-txt-tertiary truncate">{user.email}</p>
                     </div>
-
-                    <div className="h-px bg-app-border my-1" />
-
+                    <div className="h-px bg-subtle-border my-1" />
                     <NavLink
                       to="/account"
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 rounded-lg transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 rounded-lg transition-colors"
                     >
-                      <UserIcon className="w-4 h-4 text-accent" />
-                      <span>Account Settings</span>
+                      <UserIcon className="w-4 h-4 text-primary-text" />
+                      <span>Account</span>
                     </NavLink>
-
                     <NavLink
                       to="/settings"
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 rounded-lg transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 rounded-lg transition-colors"
                     >
-                      <Settings className="w-4 h-4 text-accent" />
-                      <span>Preferences</span>
+                      <Settings className="w-4 h-4 text-primary-text" />
+                      <span>Appearance</span>
                     </NavLink>
-
-                    <div className="h-px bg-app-border my-1" />
-
+                    <div className="h-px bg-subtle-border my-1" />
                     <button
-                      onClick={handleLogout}
                       type="button"
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-danger hover:bg-danger/10 rounded-lg transition-colors cursor-pointer"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-danger hover:bg-danger-soft rounded-lg transition-colors cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
-                      <span>Log Out</span>
+                      <span>Sign out</span>
                     </button>
                   </motion.div>
                 )}
@@ -283,166 +384,150 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-2">
               <NavLink
                 to="/login"
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-txt-secondary hover:text-txt-primary hover:bg-surface-2 border border-transparent transition-all"
+                className="min-h-[40px] px-3.5 py-2 rounded-lg text-sm font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 transition-colors inline-flex items-center"
               >
-                Sign In
+                Sign in
               </NavLink>
               <NavLink
                 to="/signup"
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white shadow-md shadow-accent/20 transition-all"
+                className="min-h-[40px] px-4 py-2 rounded-lg text-sm font-semibold bg-primary hover:bg-primary-dark text-white transition-colors inline-flex items-center"
               >
-                Get Started
+                Get started
               </NavLink>
             </div>
           )}
         </div>
 
-        {/* Mobile Hamburger Controls */}
-        <div className="flex items-center gap-2 md:hidden" ref={mobileMenuRef}>
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 min-[960px]:hidden">
+          <AdminLink />
           <ThemeToggle />
           <button
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
             type="button"
-            className="p-2 rounded-xl bg-surface-2 border border-app-border text-txt-primary focus:outline-none"
-            aria-label="Toggle navigation menu"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg bg-surface-2 border border-app-border text-txt-primary cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Slide-down Drawer */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="md:hidden border-t border-app-border bg-surface-1 px-4 py-4 space-y-3 overflow-hidden"
+            transition={{ duration: 0.16, ease: 'easeInOut' }}
+            className="min-[960px]:hidden border-t border-app-border bg-surface-1 px-4 py-4 space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
-            <nav className="flex flex-col space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  item.path === '/'
-                    ? location.pathname === '/'
-                    : location.pathname.startsWith(item.path);
+            <nav className="space-y-1" aria-label="Mobile navigation">
+              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-txt-tertiary">
+                Product — Analyzers
+              </p>
+              <NavLink
+                to="/linkedin"
+                className="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-primary hover:bg-surface-2"
+              >
+                <LinkedInIcon className="w-4 h-4 text-primary-text" />
+                <span>LinkedIn Profile Optimizer</span>
+              </NavLink>
+              <NavLink
+                to="/fiverr"
+                className="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-primary hover:bg-surface-2"
+              >
+                <Sparkles className="w-4 h-4 text-teal" />
+                <span>Fiverr Gig Analyzer</span>
+              </NavLink>
+              <NavLink
+                to="/upwork"
+                className="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-primary hover:bg-surface-2"
+              >
+                <Briefcase className="w-4 h-4 text-txt-secondary" />
+                <span>Upwork Profile Analyzer</span>
+              </NavLink>
 
-                return (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                      isActive
-                        ? 'bg-accent-soft text-accent border border-accent/20'
-                        : 'text-txt-secondary hover:text-txt-primary hover:bg-surface-2'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => handleSectionAnchor('how-it-works')}
+                className="w-full text-left flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-secondary hover:text-txt-primary hover:bg-surface-2 cursor-pointer"
+              >
+                <span>How it works</span>
+              </button>
 
-              <div className="pt-2 pb-1">
-                <p className="px-3 text-[10px] uppercase font-mono font-bold text-txt-tertiary tracking-wider">
-                  Guides & Playbooks
-                </p>
-              </div>
-
+              <p className="px-2 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-txt-tertiary">
+                Guides
+              </p>
               <NavLink
                 to="/guides/fiverr-account-setup"
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                  location.pathname === '/guides/fiverr-account-setup'
-                    ? 'bg-accent-soft text-accent border border-accent/20'
-                    : 'text-txt-secondary hover:text-txt-primary hover:bg-surface-2'
-                }`}
+                className="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-primary hover:bg-surface-2"
               >
-                <div className="flex items-center gap-2.5">
-                  <BookOpen className="w-4 h-4 text-emerald-400" />
-                  <span>Fiverr Account Setup</span>
-                </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
-                  2026 Guide
-                </span>
+                <BookOpen className="w-4 h-4 text-teal" />
+                <span>Fiverr Account Setup Guide</span>
               </NavLink>
-
               <NavLink
                 to="/guides/linkedin-profile-setup"
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                  location.pathname === '/guides/linkedin-profile-setup'
-                    ? 'bg-accent-soft text-accent border border-accent/20'
-                    : 'text-txt-secondary hover:text-txt-primary hover:bg-surface-2'
-                }`}
+                className="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-primary hover:bg-surface-2"
               >
-                <div className="flex items-center gap-2.5">
-                  <BookOpen className="w-4 h-4 text-sky-400" />
-                  <span>LinkedIn Profile Setup</span>
-                </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 font-bold">
-                  2026 Guide
-                </span>
+                <BookOpen className="w-4 h-4 text-primary-text" />
+                <span>LinkedIn Profile Setup Guide</span>
               </NavLink>
-
-              <div className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-txt-tertiary opacity-60 bg-surface-2/30">
-                <div className="flex items-center gap-2.5">
-                  <BookOpen className="w-4 h-4 text-txt-tertiary" />
-                  <span>Upwork Guide</span>
-                </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
-                  Coming Soon
-                </span>
-              </div>
+              <NavLink
+                to="/guides/upwork-profile-setup"
+                className="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg text-sm font-medium text-txt-primary hover:bg-surface-2"
+              >
+                <BookOpen className="w-4 h-4 text-upwork shrink-0" />
+                <span>Upwork Profile Setup Guide</span>
+              </NavLink>
             </nav>
 
-            <div className="h-px bg-app-border my-2" />
+            <div className="h-px bg-subtle-border" />
 
             {user ? (
-              <div className="space-y-2">
-                <div className="px-3 py-2 rounded-xl bg-surface-2 border border-app-border">
-                  <p className="text-xs font-bold text-txt-primary">{user.full_name}</p>
-                  <p className="text-[11px] text-txt-tertiary">{user.email}</p>
+              <div className="space-y-1">
+                <div className="px-3 py-2 rounded-lg bg-surface-2">
+                  <p className="text-sm font-semibold text-txt-primary truncate">{user.full_name}</p>
+                  <p className="text-xs text-txt-tertiary truncate">{user.email}</p>
                 </div>
-
                 <NavLink
                   to="/account"
-                  className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-txt-secondary hover:text-txt-primary hover:bg-surface-2 rounded-xl"
+                  className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 text-sm font-medium text-txt-secondary hover:bg-surface-2 rounded-lg"
                 >
-                  <UserIcon className="w-4 h-4 text-accent" />
-                  <span>Account Settings</span>
+                  <UserIcon className="w-4 h-4 text-primary-text" />
+                  <span>Account</span>
                 </NavLink>
-
                 <NavLink
                   to="/settings"
-                  className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-txt-secondary hover:text-txt-primary hover:bg-surface-2 rounded-xl"
+                  className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 text-sm font-medium text-txt-secondary hover:bg-surface-2 rounded-lg"
                 >
-                  <Settings className="w-4 h-4 text-accent" />
-                  <span>Preferences</span>
+                  <Settings className="w-4 h-4 text-primary-text" />
+                  <span>Appearance</span>
                 </NavLink>
-
                 <button
-                  onClick={handleLogout}
                   type="button"
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10 rounded-xl cursor-pointer"
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 text-sm font-medium text-danger hover:bg-danger-soft rounded-lg cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Log Out</span>
+                  <span>Sign out</span>
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <NavLink
                   to="/login"
-                  className="w-full py-2.5 rounded-xl text-xs font-semibold text-center text-txt-primary bg-surface-2 border border-app-border"
+                  className="min-h-[44px] rounded-lg text-sm font-semibold text-center text-txt-primary bg-surface-2 border border-app-border inline-flex items-center justify-center"
                 >
-                  Sign In
+                  Sign in
                 </NavLink>
                 <NavLink
                   to="/signup"
-                  className="w-full py-2.5 rounded-xl text-xs font-semibold text-center text-white bg-accent"
+                  className="min-h-[44px] rounded-lg text-sm font-semibold text-center text-white bg-primary hover:bg-primary-dark inline-flex items-center justify-center"
                 >
-                  Get Started
+                  Get started
                 </NavLink>
               </div>
             )}

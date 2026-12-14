@@ -11,7 +11,16 @@
   <a href="#main" class="skip">Skip to content</a>
   <div class="workspace">
     <aside>
-      <div class="brand"><span class="brand-mark" aria-hidden="true">F</span><div><strong>FreelancerIQ</strong><small>Control center</small></div></div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="7" width="12" height="16" rx="2.5" stroke="#FFFFFF" stroke-width="2.2" />
+            <path d="M9.5 12H14.5M9.5 16H13" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+            <circle cx="22.5" cy="20" r="4" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.6" />
+          </svg>
+        </span>
+        <div><strong>FreelancerIQ</strong><small>Control center</small></div>
+      </div>
       <nav aria-label="Admin sections">
         <p>Workspace</p>
         <a href="#overview" data-view="overview"><span aria-hidden="true">▦</span> Overview</a>
@@ -21,7 +30,7 @@
         <a href="#health" data-view="health"><span aria-hidden="true">◉</span> System health</a>
         <a href="#activity" data-view="activity"><span aria-hidden="true">≡</span> Activity</a>
       </nav>
-      <div class="sidebar-footer"><span class="preview-dot"></span><div><strong>Local preview</strong><small>Standalone test workspace</small></div></div>
+      <div class="sidebar-footer"><span class="preview-dot"></span><div><strong>Local workspace</strong><small>FreelancerIQ Admin</small></div></div>
     </aside>
     <div class="main-shell">
       <header>
@@ -30,16 +39,44 @@
       </header>
       <main id="main">
         <section id="overview" aria-labelledby="overview-title">
-          <div class="intro"><div><h1 id="overview-title">Executive overview</h1><p>Monitor service availability, indexed gigs, and dataset intake in one place.</p></div><span id="system-status" class="status idle">Checking services</span></div>
+          <div class="intro"><div><h1 id="overview-title">Executive overview</h1><p>Monitor services and explore the Upwork, Fiverr and LinkedIn libraries.</p></div><span id="system-status" class="status idle">Checking services</span></div>
           <div class="metrics">
             <article class="card"><p>Services online</p><strong id="online">—</strong><small>Frontend and processing services</small></article>
-            <article class="card"><p>Indexed Fiverr gigs</p><strong id="indexed">—</strong><small>Reported by the FastAPI engine</small></article>
+            <article class="card"><p>Stored Fiverr gigs</p><strong id="indexed">—</strong><small>Reported by the FastAPI engine</small></article>
             <article class="card"><p>Profile Vault</p><strong id="vault">—</strong><small id="vault-platforms">LinkedIn and Upwork capture</small></article>
             <article class="card"><p>Staged datasets</p><strong id="staged">0</strong><small>Validated files awaiting import</small></article>
           </div>
+          <div id="libraries"></div>
+          <template id="library-template">
+            <article class="card section-gap library">
+              <div class="library-top">
+                <div>
+                  <h2></h2>
+                  <p class="hint library-description"></p>
+                </div>
+                <dl class="library-stats">
+                  <div><dt class="unit-label"></dt><dd class="example-count">—</dd></div>
+                  <div><dt>Categories</dt><dd class="category-count">—</dd></div>
+                  <div><dt class="detail-label"></dt><dd class="subskill-count">—</dd></div>
+                </dl>
+              </div>
+              <p class="hint library-status" role="status"></p>
+              <div class="library-content" hidden>
+                <div class="library-controls">
+                  <div aria-live="polite">
+                    <strong class="library-heading"></strong>
+                    <p class="hint library-help"></p>
+                  </div>
+                  <select></select>
+                </div>
+                <ul class="example-chart"></ul>
+                <button class="library-more" type="button" hidden></button>
+              </div>
+            </article>
+          </template>
           <div class="overview-grid">
             <article class="card panel"><div class="panel-title"><div><h2>Pipeline health</h2><p>Response times from the latest check</p></div><a href="#health">View services</a></div><div id="latencies" class="latencies"><p class="empty">Checking local services…</p></div></article>
-            <article class="card panel"><div class="panel-title"><div><h2>Recent activity</h2><p>Activity in this preview session</p></div><a href="#activity">View all</a></div><ol id="recent" class="events"></ol></article>
+            <article class="card panel"><div class="panel-title"><div><h2>Recent activity</h2><p>Activity in this browser session</p></div><a href="#activity">View all</a></div><ol id="recent" class="events"></ol></article>
           </div>
         </section>
         <section id="datasets" aria-labelledby="datasets-title" hidden>
@@ -50,7 +87,7 @@
               <select id="dataset-platform" required><option value="">Choose a platform</option><option value="linkedin">LinkedIn profiles</option><option value="upwork">Upwork profiles</option><option value="fiverr">Fiverr gigs</option></select>
               <label for="file">Dataset file</label>
               <input id="file" type="file" accept=".csv,.tsv,.xlsx,.xls,.json,.jsonl,.ndjson,.html,.htm" required>
-              <p class="hint">CSV, TSV, Excel, JSON, JSONL or HTML. Up to 5 MB and 250 records per file.</p>
+              <p class="hint">CSV, TSV, Excel, JSON, JSONL or HTML. Up to 25 MB and 5,000 records per file.</p>
               <p class="hint" id="dataset-fields"></p>
               <button type="submit" class="primary">Validate dataset</button>
             </form>
@@ -97,7 +134,7 @@
           <article class="card panel"><div id="service-list"><p class="empty">Checking local services…</p></div><p id="database" class="hint"></p></article>
         </section>
         <section id="activity" aria-labelledby="activity-title" hidden>
-          <div class="intro"><div><h1 id="activity-title">Preview activity</h1><p>Health checks and dataset actions from this browser session.</p></div></div>
+          <div class="intro"><div><h1 id="activity-title">Activity</h1><p>Health checks and dataset actions from this browser session.</p></div></div>
           <article class="card panel"><ol id="activity-list" class="events"></ol></article>
         </section>
       </main>

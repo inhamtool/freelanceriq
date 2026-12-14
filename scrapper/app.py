@@ -5,9 +5,9 @@ from collections import OrderedDict
 from threading import Lock
 from time import monotonic
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from requests import HTTPError, RequestException, post
+from requests import RequestException, post
 
 # Add project root directory and scrapper directory to path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -21,9 +21,10 @@ from services.profile_fetcher import ProfileFetcher
 from services.vector_search import VectorSearchService
 from services.li_context_builder import LinkedInContextBuilder
 from services.li_prompt_builder import LinkedInPromptBuilder
-from services.llm import LLMService
 from services.profile_vault import ProfileVaultError
+from services.profile_review import linkedin_review
 from services.upwork_analysis import UpworkAnalysis, upwork_url
+from services.upwork_dataset import dataset_summary
 
 from flask import Flask, jsonify, request, send_from_directory
 from fiverr_scraper import (
@@ -33,41 +34,52 @@ from fiverr_scraper import (
 
 
 
-_fiverr_browser_cache = OrderedDict()
-_fiverr_browser_cache_lock = Lock()
+_gig_captures = OrderedDict()
+_gig_lock = Lock()
+
+
+def remember_gig(url, gig):
+    """Bind analysis to the displayed gig, even when a different tab loads the same URL."""
+    capture_id = uuid4().hex
+    with _gig_lock:
+        _gig_captures[capture_id] = (monotonic() + 1800, url, gig)
+        if len(_gig_captures) > 32:
+            _gig_captures.popitem(last=False)
+    return {**gig, "capture_id": capture_id}
+
+
+def loaded_gig(url, capture_id):
+    with _gig_lock:
+        saved = _gig_captures.get(capture_id) if isinstance(capture_id, str) else None
+        if not saved or saved[0] <= monotonic() or saved[1] != url:
+            raise ValueError("This gig capture expired or belongs to another URL. Load the gig again.")
+        return saved[2].copy()
 
 
 def _capture_fiverr_in_browser(url: str) -> dict:
-    response = post(f"{config.profile_vault_url.rstrip('/')}/api/fiverr/browser", json={"url": url}, timeout=30)
+    response = post(f"{config.profile_vault_url.rstrip('/')}/api/fiverr/browser", json={"url": url}, timeout=(3, 38))
     payload = response.json()
     if not response.ok:
         raise ValueError(payload.get("error") or "The browser tab could not load the gig.")
     gig = scrape_fiverr_gig(url, html=payload.get("html", ""))
-    gig["capture_source"] = "browser"
-    with _fiverr_browser_cache_lock:
-        _fiverr_browser_cache[url] = (monotonic() + 300, gig)
-        _fiverr_browser_cache.move_to_end(url)
-        if len(_fiverr_browser_cache) > 32:
-            _fiverr_browser_cache.popitem(last=False)
-    return gig
+    return {**gig, "capture_source": "browser"}
 
 
 def load_fiverr_capture(url: str) -> dict:
     canonical = normalize_fiverr_gig_url(url)
-    with _fiverr_browser_cache_lock:
-        cached = _fiverr_browser_cache.get(canonical)
-        if cached and cached[0] > monotonic():
-            return cached[1].copy()
+    if not is_fiverr_gig_url(canonical):
+        raise ValueError("Use a Fiverr gig URL with a seller and gig title.")
     try:
-        return scrape_fiverr_gig(url)
-    except HTTPError as exc:
-        if exc.response is None or exc.response.status_code != 403:
-            raise
+        gig = scrape_fiverr_gig(canonical)
+        if gig.get("gig_id") and gig.get("title") not in (None, "", "N/A"):
+            return gig
+    except RequestException as exc:
+        if exc.response is not None and exc.response.status_code in (404, 410):
+            raise ValueError("This gig is no longer available at the supplied URL.") from exc
 
     try:
         row = PostgreSQLClient().fetch_one(
-            "SELECT raw_json FROM public.gigs WHERE gig_url = %s LIMIT 1",
-            (canonical,),
+            "SELECT raw_json FROM public.gigs WHERE gig_url = %s LIMIT 1", (canonical,),
         )
     except Exception as exc:
         app.logger.warning("Fiverr saved capture unavailable: %s", type(exc).__name__)
@@ -79,7 +91,7 @@ def load_fiverr_capture(url: str) -> dict:
     try:
         return _capture_fiverr_in_browser(canonical)
     except RequestException as exc:
-        raise ValueError("Profile Vault is unavailable. Start it and check the browser connector.") from exc
+        raise ValueError("The local Vault service could not load this gig. Check that the service is running.") from exc
 
 
 # Initialize the RAG Orchestrator using the local scraper function as a callback
@@ -88,7 +100,7 @@ li_fetcher = ProfileFetcher()
 li_vector_search = VectorSearchService()
 li_context_builder = LinkedInContextBuilder()
 li_prompt_builder = LinkedInPromptBuilder()
-li_llm_service = LLMService()
+li_llm_service = orchestrator.llm
 upwork_analyzer = UpworkAnalysis(li_fetcher.embedding_service, li_llm_service)
 
 
@@ -566,13 +578,19 @@ def analyze():
 
     try:
         if url_type == "gig":
-            # Execute RAG AnalysisOrchestrator synchronously using asyncio.run
-            captured_gig = scrape_fiverr_gig(url, html=data["html"]) if data.get("html") is not None else load_fiverr_capture(url)
-            result = asyncio.run(orchestrator.analyze(url, captured_gig))
-            
-            # Compute heuristic-based analysis for backward compatibility and basic metrics
-            h_analysis = analyze_gig(result['gig'])
-            
+            if data.get("capture_id") is not None:
+                captured_gig = loaded_gig(url, data["capture_id"])
+            elif data.get("html") is not None:
+                captured_gig = scrape_fiverr_gig(url, html=data["html"])
+            else:
+                captured_gig = load_fiverr_capture(url)
+            h_analysis = analyze_gig(captured_gig)
+            try:
+                result = asyncio.run(orchestrator.analyze(url, captured_gig))
+            except Exception as exc:
+                app.logger.warning("Using local gig checks after %s", type(exc).__name__)
+                return jsonify({"type": "gig", "data": captured_gig, "analysis": {**h_analysis, "mode": "local"}})
+
             # Merge heuristic signals with LLM response
             llm_analysis = result.get('analysis') or {}
             
@@ -647,11 +665,14 @@ def load_gig():
     try:
         url = normalize_fiverr_gig_url(url)
 
-        gig = scrape_fiverr_gig(url, html=data["html"]) if data.get("html") is not None else load_fiverr_capture(url)
+        if data.get("html") is not None:
+            gig = {**scrape_fiverr_gig(url, html=data["html"]), "capture_source": "html-import"}
+        else:
+            gig = load_fiverr_capture(url)
 
         return jsonify({
             "success": True,
-            "gig": gig
+            "gig": remember_gig(url, gig)
         })
 
     except ValueError as exc:
@@ -749,18 +770,28 @@ def load_linkedin_api():
         return jsonify({"error": str(val_err)}), 400
 
     try:
-        profile = li_fetcher.fetch(validated_url, html=html if isinstance(html, str) and html.strip() else None)
+        profile = li_fetcher.fetch(validated_url, force_refresh=data.get("refresh") is True,
+                                   html=html if isinstance(html, str) and html.strip() else None)
         return jsonify({
             "success": True,
             "profile": profile
         })
-    except ValueError as e:
+    except (ProfileVaultError, ValueError) as e:
         return jsonify({"success": False, "error": str(e)}), 422
     except Exception as e:
         return jsonify({
             "success": False,
             "error": f"Failed to load LinkedIn profile: {str(e)}"
         }), 500
+
+
+@app.get('/api/upwork/dataset')
+def upwork_dataset_api():
+    try:
+        return jsonify(dataset_summary(upwork_analyzer.db))
+    except Exception:
+        app.logger.exception("Upwork example library unavailable")
+        return jsonify({"error": "The Upwork example library is temporarily unavailable."}), 503
 
 
 @app.route('/api/load-upwork', methods=['POST'])
@@ -771,7 +802,7 @@ def load_upwork_api():
         return jsonify({"error": "URL is required"}), 400
     try:
         url = upwork_url(url.strip())
-        vault_record = li_fetcher.profile_vault.extract(url)
+        vault_record = li_fetcher.profile_vault.extract(url, reuse=data.get("refresh") is not True)
         profile = li_fetcher.normalize_upwork_record(vault_record, url)
         return jsonify({
             "success": True,
@@ -782,7 +813,9 @@ def load_upwork_api():
             "method": vault_record.get("method"),
             "provenance": vault_record.get("provenance", {}),
         })
-    except (ValueError, ProfileVaultError) as e:
+    except ProfileVaultError as e:
+        return jsonify({"success": False, "error": str(e)}), 422
+    except ValueError as e:
         return jsonify({
             "success": False,
             "error": f"Invalid Upwork profile request: {str(e)}"
@@ -801,7 +834,7 @@ def analyze_upwork_api():
     if not isinstance(profile, dict):
         return jsonify({"error": "Load an Upwork profile before analyzing it."}), 400
     try:
-        return jsonify(upwork_analyzer.analyze(profile))
+        return jsonify(upwork_analyzer.analyze(profile, local_only=data.get("local_only") is True))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except Exception:
@@ -840,20 +873,34 @@ def analyze_linkedin_api():
         except Exception as exc:
             app.logger.warning("LinkedIn benchmark retrieval unavailable: %s", type(exc).__name__)
 
-        # 4. Context builder
-        context = li_context_builder.build_context(profile, competitors)
-
-        # 5. Prompt builder
-        prompts = li_prompt_builder.build_prompts(profile, context)
-
-        # 6. Synchronous Gemini LLM analysis
-        analysis = li_llm_service.generate_bounded_review(
-            system_prompt=prompts["system_prompt"],
-            user_prompt=prompts["user_prompt"], required_fields=("score_breakdown",)
-        )
+        try:
+            context = li_context_builder.build_context(profile, competitors)
+            prompts = li_prompt_builder.build_prompts(profile, context)
+            analysis = li_llm_service.generate_bounded_review(
+                system_prompt=prompts["system_prompt"], user_prompt=prompts["user_prompt"],
+                required_fields=("score_breakdown",)
+            )
+            if not any(type(v) in (int, float) and 0 <= v <= 100 for v in analysis["score_breakdown"].values()):
+                raise ValueError("Missing LinkedIn scores.")
+            # Only display skill frequencies that actually occur in the retrieved data.
+            measured = {r["skill"].casefold(): r["pct_of_cohort"] for r in context.get("benchmarks", {}).get("top_skills", [])
+                        if isinstance(r.get("skill"), str)}
+            gap = analysis.get("skills_gap")
+            if isinstance(gap, dict):
+                rows = gap.get("suggested_skills_ranked")
+                gap["suggested_skills_ranked"] = [
+                    {"skill": r["skill"], "pct_of_cohort": measured.get(r["skill"].casefold())}
+                    for r in (rows if isinstance(rows, list) else [])
+                    if isinstance(r, dict) and isinstance(r.get("skill"), str)
+                ]
+        except Exception as exc:
+            app.logger.warning("Using local LinkedIn checks after %s", type(exc).__name__)
+            analysis = linkedin_review(profile)
 
         scores = analysis["score_breakdown"]
         weights = {"headline": 25, "skills": 25, "experience": 20, "about": 20, "signals": 10}
+        if not profile.get("headline"):
+            scores["headline"] = None
         if not profile.get("summary"):
             scores["about"] = None
             audit = analysis.get("about_audit")
@@ -865,9 +912,11 @@ def analyze_linkedin_api():
             key: value for key in weights
             if type(value := scores.get(key)) in (int, float) and 0 <= value <= 100
         }
+        analysis["score_breakdown"] = dict.fromkeys(weights) | available
+        analysis["score_coverage"] = sum(weights[k] for k in available)
         analysis["overall_score"] = round(
             sum(value * weights[key] for key, value in available.items()) / sum(weights[key] for key in available)
-        ) if available else None
+        ) if analysis["score_coverage"] >= 60 else None
 
         return jsonify({
             "profile": profile,

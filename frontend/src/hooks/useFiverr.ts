@@ -9,7 +9,7 @@ export const useLoadGig = () => {
 };
 
 export const useAnalyzeGig = () => {
-  return useMutation<FiverrAnalyzeResponse, Error, { url: string; html?: string }>({
-    mutationFn: ({ url, html }) => analyzeGig(url, html),
+  return useMutation<FiverrAnalyzeResponse, Error, { url: string; html?: string; captureId?: string }>({
+    mutationFn: ({ url, html, captureId }) => analyzeGig(url, html, captureId),
   });
 };

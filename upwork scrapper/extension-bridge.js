@@ -35,25 +35,33 @@ export class ExtensionBridge {
     job.claimed=true;job.version=reported;clearTimeout(job.claimTimer);
     return {id:job.id,url:job.url};
   }
-  request(url,timeout=90000,minimumVersion,{fiverr=false}={}){
+  request(url,timeout=90000,minimumVersion,{fiverr=false,waitForPoll=false}={}){
     const canonical=fiverr?fiverrGigUrl(url):platformFor(url).profileUrl(url);
     const state=this.status();
-    if(!fiverr && !state.connected)throw Object.assign(new Error('Connect the Profile Vault extension in your signed-in browser first. No new browser window will be opened.'),{code:'EXTENSION_NOT_CONNECTED'});
-    if(!fiverr && minimumVersion && compareVersions(state.version||'',minimumVersion)<0){
+    if(!fiverr && !waitForPoll && !state.connected)throw Object.assign(new Error('Connect the Profile Vault extension in your signed-in browser first. No new browser window will be opened.'),{code:'EXTENSION_NOT_CONNECTED'});
+    if(!fiverr && !waitForPoll && minimumVersion && compareVersions(state.version||'',minimumVersion)<0){
       throw Object.assign(new Error(`Profile Vault received a connection from connector ${state.version||'with unknown version'}. In the browser where LinkedIn is open, reload the unpacked connector from the project's upwork scrapper/browser-extension folder. Confirm version ${minimumVersion} or newer, then retry.`),{code:'EXTENSION_UPDATE_REQUIRED'});
     }
     return new Promise((resolve,reject)=>{
       const id=randomUUID();
-      const fail=message=>{
+      const fail=(message,code)=>{
         const job=this.jobs.get(id);
-        if(job){this.jobs.delete(id);job.reject(new Error(message));}
+        if(job){this.jobs.delete(id);job.reject(Object.assign(new Error(message),{code}));}
       };
       const timer=setTimeout(()=>fail(fiverr
         ? 'The connector opened the Fiverr tab but did not finish reading it.'
         : 'The browser extension did not return the profile in time. Keep your browser open and check the extension connection.'),timeout);
-      const claimTimer=fiverr?setTimeout(()=>fail(
-        'No Fiverr connector answered from this app tab. Reload Profile Vault Local Connector, allow Fiverr site access, and refresh this app tab.'
-      ),Math.min(6500,timeout)):undefined;
+      const claimTimer=(fiverr || waitForPoll)?setTimeout(()=>{
+        const version=this.status().version;
+        if(version && minimumVersion && compareVersions(version,minimumVersion)<0){
+          fail('Update the Profile Vault connector in your paired browser and refresh the analyzer tab.','EXTENSION_UPDATE_REQUIRED');
+        }else{
+          fail(fiverr
+            ? 'The Fiverr tab did not answer. Open the analyzer in the paired browser and check Fiverr site access.'
+            : 'The connector did not answer. Open the paired browser and refresh the analyzer tab.',
+          'EXTENSION_NOT_CONNECTED');
+        }
+      },Math.min(fiverr?12000:6500,timeout)):undefined;
       const finish=()=>{clearTimeout(timer);clearTimeout(claimTimer);};
       this.jobs.set(id,{id,url:canonical,minimumVersion,fiverr,claimed:false,claimTimer,resolve:value=>{finish();resolve(value);},reject:error=>{finish();reject(error);}});
     });

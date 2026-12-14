@@ -1,4 +1,5 @@
 import { initializeDatasets } from './datasets.js';
+import { refreshLibraries } from './libraries.js';
 import { initializeUsers, refreshAccountTotals } from './users.js';
 
 const $ = id => document.getElementById(id);
@@ -84,6 +85,7 @@ async function refresh() {
   const button = $('refresh');
   button.disabled = true;
   button.textContent = 'Checking…';
+  const libraries = refreshLibraries();
   try {
     const response = await fetch('/dashbord/api/overview', { signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error('Health endpoint unavailable');
@@ -96,8 +98,9 @@ async function refresh() {
     $('service-list').replaceChildren(element('p', 'Health data unavailable. Try refreshing.', 'empty'));
     $('database').textContent = '';
     $('online').textContent = $('indexed').textContent = $('vault').textContent = '—';
-    addEvent('Service check failed', 'Could not reach the preview API.');
+    addEvent('Service check failed', 'Could not reach the dashboard API.');
   } finally {
+    await libraries;
     button.disabled = false;
     button.textContent = 'Refresh data';
   }
@@ -109,5 +112,5 @@ $('refresh').addEventListener('click', () => {
 });
 initializeUsers(addEvent);
 initializeDatasets(addEvent);
-addEvent('Preview opened', 'Standalone control center ready.');
+addEvent('Control Center opened', 'Local workspace ready.');
 refresh();

@@ -11,6 +11,20 @@ const python = fileURLToPath(new URL(
   process.platform === 'win32' ? '../.venv/Scripts/python.exe' : '../.venv/bin/python', import.meta.url,
 ));
 const metricsScript = fileURLToPath(new URL('./account_metrics.py', import.meta.url));
+const libraryScript = fileURLToPath(new URL('./library_metrics.py', import.meta.url));
+const libraryRequests = new Map();
+
+// Share concurrent reads but let an explicit refresh see the latest imported rows.
+function libraryMetrics(platform) {
+  if (!libraryRequests.has(platform)) {
+    const pending = run(python, [libraryScript, platform], {
+      timeout: 8000, maxBuffer: 2 * 1024 * 1024, windowsHide: true,
+    }).then(({stdout}) => JSON.parse(stdout))
+      .finally(() => libraryRequests.delete(platform));
+    libraryRequests.set(platform, pending);
+  }
+  return libraryRequests.get(platform);
+}
 let accountRequest;
 let cachedAccounts;
 let checkedAt = 0;
@@ -65,6 +79,7 @@ const assets = new Map([
   ['/dashbord/', ['index.html', 'text/html; charset=utf-8']],
   ['/dashbord/users.js', ['users.js', 'text/javascript; charset=utf-8']],
   ['/dashbord/datasets.js', ['datasets.js', 'text/javascript; charset=utf-8']],
+  ['/dashbord/libraries.js', ['libraries.js', 'text/javascript; charset=utf-8']],
   ['/dashbord/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/dashbord/style.css', ['style.css', 'text/css; charset=utf-8']],
 ]);
@@ -90,6 +105,28 @@ createServer(async (request, response) => {
     response.writeHead(302, { Location: '/dashbord' }).end();
     return;
   }
+  if (path === '/dashbord/api/fiverr' || path === '/dashbord/api/linkedin') {
+    response.setHeader('Content-Type', 'application/json; charset=utf-8');
+    try {
+      response.end(JSON.stringify(await libraryMetrics(path.split('/').pop())));
+    } catch {
+      response.writeHead(503).end(JSON.stringify({error: 'Library data unavailable.'}));
+    }
+    return;
+  }
+  if (path === '/dashbord/api/upwork') {
+    response.setHeader('Content-Type', 'application/json; charset=utf-8');
+    try {
+      const result = await fetch('http://127.0.0.1:5000/api/upwork/dataset', {
+        signal: AbortSignal.timeout(5000), redirect: 'error',
+      });
+      if (!result.ok) throw new Error('Library unavailable');
+      response.end(JSON.stringify(await result.json()));
+    } catch {
+      response.writeHead(503).end(JSON.stringify({error: 'Upwork example library unavailable.'}));
+    }
+    return;
+  }
   if (path === '/dashbord/api/overview') {
     const services = await Promise.all(targets.map(check));
     response.writeHead(200, { 'Content-Type': 'application/json' });
@@ -111,9 +148,9 @@ createServer(async (request, response) => {
     return;
   }
   try {
-    const content = await readFile(new URL(`./dist/${asset[0]}`, import.meta.url));
+    const content = await readFile(new URL(`./public/${asset[0]}`, import.meta.url));
     response.writeHead(200, { 'Content-Type': asset[1] }).end(content);
   } catch {
     response.writeHead(500).end('Preview asset unavailable');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Admin preview: http://127.0.0.1:${port}/dashbord`));
+}).listen(port, '127.0.0.1', () => console.log(`Control Center: http://127.0.0.1:${port}/dashbord`));

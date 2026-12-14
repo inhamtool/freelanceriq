@@ -5,6 +5,7 @@ interface UrlInputFormProps {
   placeholder: string;
   onSubmit: (url: string) => void;
   loading?: boolean;
+  disabled?: boolean;
   buttonText?: string;
   initialValue?: string;
 }
@@ -13,6 +14,7 @@ export const UrlInputForm: React.FC<UrlInputFormProps> = ({
   placeholder,
   onSubmit,
   loading = false,
+  disabled = false,
   buttonText = 'Analyze Now',
   initialValue = '',
 }) => {
@@ -39,25 +41,26 @@ export const UrlInputForm: React.FC<UrlInputFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-3xl mx-auto space-y-2">
-      <div className="relative flex flex-col md:flex-row items-stretch gap-2 bg-slate-900/90 border border-slate-700/60 p-2 rounded-xl shadow-2xl backdrop-blur-md">
+      <div className="relative flex flex-col md:flex-row items-stretch gap-2 bg-surface-1 border border-app-border p-2 rounded-xl shadow-sm">
         <div className="relative flex-1 flex items-center">
-          <Search className="absolute left-4 w-5 h-5 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3.5 w-5 h-5 text-txt-tertiary pointer-events-none" />
           <input
             type="text"
+            aria-label="Profile or gig URL"
             value={url}
             onChange={(e) => {
               setUrl(e.target.value);
               if (validationError) setValidationError('');
             }}
             placeholder={placeholder}
-            disabled={loading}
-            className="w-full pl-12 pr-4 py-3 bg-slate-800/50 border border-slate-700/40 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all text-sm md:text-base"
+            disabled={loading || disabled}
+            className="w-full min-h-[44px] pl-11 pr-4 py-2.5 bg-app-bg border border-subtle-border rounded-lg text-txt-primary placeholder:text-txt-tertiary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors text-sm md:text-base"
           />
         </div>
         <button
           type="submit"
-          disabled={loading}
-          className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg shadow-lg hover:shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm md:text-base whitespace-nowrap"
+          disabled={loading || disabled}
+          className="iq-btn min-h-[44px] px-6 py-2.5 bg-primary hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg shadow-sm flex items-center justify-center gap-2 cursor-pointer text-sm md:text-base whitespace-nowrap"
         >
           {loading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -70,7 +73,9 @@ export const UrlInputForm: React.FC<UrlInputFormProps> = ({
         </button>
       </div>
       {validationError && (
-        <p className="text-xs text-rose-400 pl-2 font-medium">{validationError}</p>
+        <p role="alert" className="text-xs text-danger pl-2 font-medium">
+          {validationError}
+        </p>
       )}
     </form>
   );

@@ -2,6 +2,9 @@
 
 import json
 import re
+from collections import OrderedDict
+from threading import Lock
+from time import monotonic
 from typing import Any, Dict, Optional
 from urllib.parse import quote, unquote, urlsplit
 
@@ -11,9 +14,23 @@ from config import config
 from database.connection import connection_manager
 from services.embedding import EmbeddingService
 from services.profile_vault import ProfileVaultClient
+from services.profile_review import clean_overview
 from utils.helper import setup_logger
 
 logger = setup_logger(__name__, config.log_level)
+
+
+def _linkedin_count(value):
+    """Keep the displayed string in raw_json and store a safe integer or NULL."""
+    if type(value) is int:
+        return value if 0 <= value <= 2_147_483_647 else None
+    if not isinstance(value, str):
+        return None
+    match = re.fullmatch(r"(\d{1,10}|\d{1,3}(?:[,\s]\d{3}){1,3})\+?(?:\s+(?:followers?|connections?))?",
+                         value.strip(), re.I)
+    if match:
+        return _linkedin_count(int(re.sub(r"\D", "", match[1])))
+    return None
 
 
 class ProfileFetcher:
@@ -22,6 +39,8 @@ class ProfileFetcher:
     def __init__(self) -> None:
         self.profile_vault = ProfileVaultClient()
         self.embedding_service = EmbeddingService()
+        self._loaded = OrderedDict()
+        self._lock = Lock()
 
     def validate_url(self, profile_url: str) -> str:
         """Return the same canonical LinkedIn profile URL used by Profile Vault."""
@@ -115,8 +134,10 @@ class ProfileFetcher:
             "education": self._normalize_education(data.get("education")),
             "skills": self._as_list(data.get("skills")),
             "certifications": self._as_list(data.get("certifications")),
-            "followers": data.get("followers"),
-            "connections": data.get("connections"),
+            "followers": _linkedin_count(data.get("followers")),
+            "connections": _linkedin_count(data.get("connections")),
+            "captured_at": record.get("sourceCapturedAt") or record.get("extractedAt"),
+            "capture_source": record.get("captureSource") or record.get("method"),
             "missing_fields": record.get("missingFields") or [],
             "warnings": record.get("warnings") or [],
             "profile_image_url": data.get("profileImageUrl"),
@@ -182,17 +203,32 @@ class ProfileFetcher:
                     stored = cur.fetchone()
                     return {**profile, **dict(stored)} if stored else profile
         except Exception as exc:
-            logger.warning("LinkedIn database persistence failed; returning extracted data: %s", exc)
+            logger.warning("LinkedIn database persistence failed, returning extracted data: %s", type(exc).__name__)
             return profile
 
     def fetch(self, linkedin_url: str, force_refresh: bool = False, is_cohort: bool = False, html: Optional[str] = None) -> Dict[str, Any]:
         """Extract and normalize a LinkedIn profile through Profile Vault."""
-        del force_refresh, is_cohort
+        del is_cohort
         source_url = self.validate_url(linkedin_url)
-        record = self.profile_vault.extract(source_url, html)
-        return self._store_linkedin(self._checked_linkedin(record, source_url, bool(html)), source_url)
+        record = self.profile_vault.extract(source_url, html, reuse=not force_refresh and not html)
+        profile = self._checked_linkedin(record, source_url, bool(html))
+        if type(profile.get("capture_id")) is int:
+            # Keep the exact preview available across a Vault restart during analysis.
+            with self._lock:
+                key = (profile["capture_id"], source_url)
+                self._loaded[key] = (monotonic() + 1800, profile)
+                self._loaded.move_to_end(key)
+                if len(self._loaded) > 32:
+                    self._loaded.popitem(last=False)
+        if record.get("captureSource"):
+            return profile
+        return self._store_linkedin(profile, source_url)
 
     def load_capture(self, capture_id: int, source_url: str) -> Dict[str, Any]:
+        with self._lock:
+            item = self._loaded.get((capture_id, source_url))
+            if item and item[0] > monotonic():
+                return item[1].copy()
         return self._checked_linkedin(self.profile_vault.get_capture(capture_id), source_url)
 
     def _checked_linkedin(self, record, source_url, html=False):
@@ -220,7 +256,10 @@ class ProfileFetcher:
         """Normalize an already extracted Upwork record without another request."""
         if record.get("platform") != "upwork":
             raise ValueError("Profile Vault did not return an Upwork profile.")
-        profile = self._normalize_profile(record, record.get("sourceUrl") or upwork_url)
+        if record.get("sourceUrl") != upwork_url:
+            raise ValueError("The capture belongs to a different Upwork profile.")
+        profile = self._normalize_profile(record, upwork_url)
+        profile["summary"], profile["duplicate_ending"] = clean_overview(profile["summary"])
         profile["platform"] = "upwork"
         profile["hourly_rate"] = record.get("data", {}).get("hourlyRate")
         profile["job_success"] = record.get("data", {}).get("jobSuccess")

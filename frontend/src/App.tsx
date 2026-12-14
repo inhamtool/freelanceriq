@@ -1,6 +1,7 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './theme/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -24,7 +25,10 @@ import { AccountPage } from './pages/AccountPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { FiverrGuidePage } from './pages/guides/FiverrGuidePage';
 import { LinkedInGuidePage } from './pages/guides/LinkedInGuidePage';
+import { UpworkGuidePage } from './pages/guides/UpworkGuidePage';
 import { LayoutPreviewPage } from './pages/LayoutPreviewPage';
+
+const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,19 +46,26 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <AuthProvider>
-          <Router>
-            <div className="min-h-screen bg-app-bg text-txt-primary font-sans flex flex-col transition-colors duration-200">
-              <Navbar />
-              <main className="flex-1 flex flex-col">
+        <MotionConfig reducedMotion="user">
+          <AuthProvider>
+            <Router>
+              <div className="min-h-screen bg-app-bg text-txt-primary font-sans flex flex-col">
+                <a href="#main-content" className="skip-link">
+                  Skip to main content
+                </a>
+                <Navbar />
+                <main id="main-content" className="flex-1 flex flex-col">
                 <AnimatePresence mode="wait">
                   <Routes>
                     <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
                     <Route path="/guides/fiverr-account-setup" element={<PageTransition><FiverrGuidePage /></PageTransition>} />
                     <Route path="/guides/linkedin-profile-setup" element={<PageTransition><LinkedInGuidePage /></PageTransition>} />
+                    <Route path="/guides/upwork-profile-setup" element={<PageTransition><UpworkGuidePage /></PageTransition>} />
                     <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />
                     <Route path="/signup" element={<PageTransition><SignupPage /></PageTransition>} />
                     <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+                    <Route path="/architecture" element={<Suspense fallback={<p role="status" className="p-8">Loading architecture explorer…</p>}><ArchitecturePage /></Suspense>} />
+                    <Route path="/how-it-works" element={<Navigate to="/architecture" replace />} />
                     <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
                     <Route path="/privacy" element={<PageTransition><PrivacyPage /></PageTransition>} />
                     <Route path="/terms" element={<PageTransition><TermsPage /></PageTransition>} />
@@ -107,10 +118,11 @@ function App() {
                   </Routes>
                 </AnimatePresence>
               </main>
-              <Footer />
-            </div>
-          </Router>
-        </AuthProvider>
+                <Footer />
+              </div>
+            </Router>
+          </AuthProvider>
+        </MotionConfig>
       </ThemeProvider>
     </QueryClientProvider>
   );

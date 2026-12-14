@@ -12,8 +12,8 @@ interface ChecklistProps {
 export const Checklist: React.FC<ChecklistProps> = ({
   items,
   storageKey = 'fiverr_guide_checklist',
-  title = 'Interactive Pre-Launch Checklist',
-  subtitle = 'Track your account setup progress before publishing your first gig.',
+  title = 'Pre-Launch Checklist',
+  subtitle = 'Track your setup progress before publishing.',
 }) => {
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>(() => {
     try {
@@ -48,33 +48,36 @@ export const Checklist: React.FC<ChecklistProps> = ({
   const progressPercent = Math.round((completedCount / (totalCount || 1)) * 100);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-950/70 border border-slate-800 p-5 rounded-xl">
+    <div className="space-y-5">
+      {/* Progress Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold text-white tracking-tight">{title}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xl font-bold text-txt-primary tracking-tight">{title}</h3>
             {progressPercent === 100 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
-                <Trophy className="w-3.5 h-3.5" /> Ready to Launch!
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-soft text-success border border-success-border text-xs font-semibold">
+                <Trophy className="w-3.5 h-3.5" /> Ready
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-400">{subtitle}</p>
+          <p className="text-sm text-txt-secondary">{subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <span className="text-lg font-black text-emerald-400 font-mono">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-left sm:text-right">
+            <span className="text-base font-bold text-primary-text font-mono tabular-nums">
               {completedCount}/{totalCount}
             </span>
-            <span className="text-xs text-slate-400 block font-medium">({progressPercent}%)</span>
+            <span className="text-xs text-txt-tertiary ml-1.5 tabular-nums">
+              ({progressPercent}%)
+            </span>
           </div>
           <button
             onClick={resetAll}
             type="button"
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
-            title="Reset Checklist"
-            aria-label="Reset Checklist"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg bg-surface-1 border border-app-border hover:border-control-border text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer"
+            title="Reset checklist"
+            aria-label="Reset checklist"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -82,53 +85,64 @@ export const Checklist: React.FC<ChecklistProps> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-slate-800/80 rounded-full h-3 overflow-hidden p-0.5 border border-slate-700/50">
+      <div
+        className="w-full bg-surface-2 rounded-full h-2 overflow-hidden"
+        role="progressbar"
+        aria-valuenow={progressPercent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Checklist completion"
+      >
         <div
-          className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300 ease-out"
+          className="bg-teal h-full rounded-full transition-all duration-300 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      {/* Checklist Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      {/* Simple Single-Column Checklist */}
+      <ul className="divide-y divide-subtle-border border border-app-border rounded-xl bg-surface-1 overflow-hidden">
         {items.map((item) => {
           const isChecked = !!checkedIds[item.id];
           return (
-            <div
-              key={item.id}
-              onClick={() => toggleItem(item.id)}
-              className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                isChecked
-                  ? 'bg-emerald-950/20 border-emerald-500/40 text-slate-200'
-                  : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-700 hover:bg-slate-900/60'
-              }`}
-            >
-              <div className="mt-0.5 shrink-0">
-                {isChecked ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                ) : (
-                  <Circle className="w-5 h-5 text-slate-600" />
-                )}
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
-                    {item.phase}
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => toggleItem(item.id)}
+                role="checkbox"
+                aria-checked={isChecked}
+                className={`w-full text-left px-4 py-3.5 min-h-[52px] flex items-start gap-3.5 transition-colors cursor-pointer ${
+                  isChecked ? 'bg-teal-soft/50' : 'hover:bg-surface-2/60'
+                }`}
+              >
+                <span className="mt-0.5 shrink-0">
+                  {isChecked ? (
+                    <CheckCircle2 className="w-5 h-5 text-teal" />
+                  ) : (
+                    <Circle className="w-5 h-5 text-txt-tertiary" />
+                  )}
+                </span>
+                <span className="flex-1 min-w-0 space-y-0.5">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-txt-tertiary">
+                      {item.phase}
+                    </span>
+                    <span
+                      className={`text-[15px] font-semibold leading-snug ${
+                        isChecked ? 'text-txt-tertiary line-through' : 'text-txt-primary'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
                   </span>
-                  <span
-                    className={`text-xs md:text-sm font-semibold ${
-                      isChecked ? 'text-white line-through opacity-90' : 'text-slate-200'
-                    }`}
-                  >
-                    {item.label}
+                  <span className="block text-sm text-txt-secondary leading-5">
+                    {item.description}
                   </span>
-                </div>
-                <p className="text-xs text-slate-400 leading-normal">{item.description}</p>
-              </div>
-            </div>
+                </span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 };

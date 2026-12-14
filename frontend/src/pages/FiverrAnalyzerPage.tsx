@@ -18,16 +18,20 @@ export const FiverrAnalyzerPage: React.FC = () => {
   const [currentUrl, setCurrentUrl] = useState('');
   const [activeGig, setActiveGig] = useState<FiverrGig | null>(null);
   const [analysisResult, setAnalysisResult] = useState<FiverrAnalyzeResponse | null>(null);
+  const [reading, setReading] = useState(false);
+  const [fileError, setFileError] = useState('');
 
   const loadMutation = useLoadGig();
   const analyzeMutation = useAnalyzeGig();
 
-  const handleLoadGig = (url: string) => {
+  const handleLoadGig = (url: string, html?: string) => {
     setCurrentUrl(url);
+    setFileError('');
+    analyzeMutation.reset();
     setActiveGig(null);
     setAnalysisResult(null);
 
-    loadMutation.mutate({ url }, {
+    loadMutation.mutate({ url, html }, {
       onSuccess: (data) => {
         if (data.success && data.gig) {
           setActiveGig(data.gig);
@@ -36,10 +40,25 @@ export const FiverrAnalyzerPage: React.FC = () => {
     });
   };
 
+  const importGig = async (file: File) => {
+    if (!file.size || file.size > 5 * 1024 * 1024) {
+      setFileError('Choose a non-empty HTML file up to 5 MB.');
+      return;
+    }
+    setReading(true);
+    try {
+      handleLoadGig(currentUrl, await file.text());
+    } catch {
+      setFileError('Could not read this file. Save the gig as HTML and try again.');
+    } finally {
+      setReading(false);
+    }
+  };
+
   const handleAnalyze = () => {
     if (!currentUrl) return;
 
-    analyzeMutation.mutate({ url: currentUrl }, {
+    analyzeMutation.mutate({ url: currentUrl, captureId: activeGig?.capture_id }, {
       onSuccess: (data) => {
         setAnalysisResult(data);
       },
@@ -51,7 +70,7 @@ export const FiverrAnalyzerPage: React.FC = () => {
   const profileAnalysisData = analysisResult?.type === 'profile' ? analysisResult.analysis : null;
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 md:px-8 space-y-8">
+    <div className="analyzer-page max-w-7xl mx-auto py-8 px-4 md:px-8 space-y-8">
       {/* Header & Step 1 URL Form */}
       <div className="text-center space-y-4 max-w-3xl mx-auto">
         <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight flex items-center justify-center gap-3">
@@ -59,13 +78,14 @@ export const FiverrAnalyzerPage: React.FC = () => {
           <span>Fiverr Gig & Profile Analyzer</span>
         </h1>
         <p className="text-sm md:text-base text-slate-300">
-          Enter any public Fiverr Gig or Seller URL to fetch live scraped data and perform AI cohort analysis.
+          Enter a public Fiverr gig URL to review your listing, packages and pricing.
         </p>
 
         <UrlInputForm
           placeholder="https://www.fiverr.com/username/gig-title"
           onSubmit={handleLoadGig}
           loading={loadMutation.isPending}
+          disabled={analyzeMutation.isPending || reading}
           buttonText="Load Gig Data"
           initialValue={currentUrl}
         />
@@ -76,8 +96,20 @@ export const FiverrAnalyzerPage: React.FC = () => {
         <div className="max-w-3xl mx-auto">
           <ErrorBox
             message={loadMutation.error?.message || 'Failed to load Fiverr URL.'}
-            onRetry={() => handleLoadGig(currentUrl)}
+            onRetry={reading ? undefined : () => handleLoadGig(currentUrl)}
           />
+          <div className="mt-4 rounded-xl border border-app-border p-4 space-y-2 text-sm text-txt-secondary">
+            <label className="block font-semibold text-txt-primary" htmlFor="gig-html">Use a saved gig page</label>
+            <p className="text-xs">Save this gig as HTML after it loads in your browser. Select the matching file to import it locally without the connector.</p>
+            <input id="gig-html" type="file" accept=".html,.htm,text/html" disabled={reading}
+              className="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-fiverr-soft file:px-3 file:py-2 file:font-semibold file:text-fiverr"
+              onChange={event => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void importGig(file);
+              }} />
+            {fileError && <p role="alert" className="text-xs text-danger">{fileError}</p>}
+          </div>
         </div>
       )}
 
@@ -85,7 +117,7 @@ export const FiverrAnalyzerPage: React.FC = () => {
       {loadMutation.isPending && (
         <div className="max-w-3xl mx-auto">
           <LoadingSpinner
-            message="Fetching Gig Data from Fiverr..."
+            message={loadMutation.variables?.html ? 'Reading your saved gig…' : 'Fetching Gig Data from Fiverr...'}
             subtext="Extracting title, packages, pricing, description, seller metrics, and reviews."
           />
         </div>
@@ -125,7 +157,7 @@ export const FiverrAnalyzerPage: React.FC = () => {
           </div>
 
           {/* Raw Gig Details Display */}
-          <SectionCard title="Raw Gig Data Snapshot" subtitle={activeGig.capture_source === 'stored' ? 'Saved capture from your indexed data' : activeGig.capture_source === 'browser' ? 'Captured from the browser' : 'Captured from the live gig page'}>
+          <SectionCard title="Raw Gig Data Snapshot" subtitle={activeGig.capture_source === 'html-import' ? 'Imported from your saved gig page' : activeGig.capture_source === 'stored' ? 'Saved capture from your indexed data' : activeGig.capture_source === 'browser' ? 'Captured from the browser' : 'Captured from the live gig page'}>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Column: Gig Image & Seller Card */}
               <div className="space-y-4">
@@ -266,7 +298,21 @@ export const FiverrAnalyzerPage: React.FC = () => {
       )}
 
       {/* Step 2 Output Dashboard: Gig Analysis */}
-      {analysisResult && !isProfileResult && gigAnalysisData && (
+      {gigAnalysisData?.mode === 'local' ? (
+        <SectionCard title="Local Gig Review" subtitle="AI analysis was unavailable. These checks use the loaded gig.">
+          <div className="grid gap-5 md:grid-cols-3">
+            <ScoreRing score={gigAnalysisData.score} gradeLabel="Local checks" />
+            <div>
+              <h4 className="font-semibold mb-2">Strengths</h4>
+              <ul className="text-sm text-txt-secondary space-y-2">{gigAnalysisData.strengths?.map((s,i) => <li key={i}>{s}</li>)}</ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-2">What to improve</h4>
+              <ul className="text-sm text-txt-secondary space-y-2">{gigAnalysisData.improvements?.map((s,i) => <li key={i}>{s}</li>)}</ul>
+            </div>
+          </div>
+        </SectionCard>
+      ) : analysisResult && !isProfileResult && gigAnalysisData && (
         <div className="space-y-8 pt-4">
           <div className="border-t border-slate-800 pt-8">
             <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-2 mb-6">

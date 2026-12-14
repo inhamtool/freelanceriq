@@ -15,20 +15,21 @@ export const WarningBox: React.FC<WarningBoxProps> = ({
   const isDanger = variant === 'danger';
 
   const containerClasses = isDanger
-    ? 'bg-rose-950/30 border-rose-500/40 text-rose-200'
-    : 'bg-amber-950/30 border-amber-500/40 text-amber-200';
+    ? 'bg-danger-soft border-danger-border border-l-4 border-l-danger'
+    : 'bg-warning-soft border-warning-border border-l-4 border-l-warning';
 
-  const iconClasses = isDanger ? 'text-rose-400' : 'text-amber-400';
+  const iconClasses = isDanger ? 'text-danger' : 'text-warning';
 
   return (
-    <div className={`border rounded-xl p-4 md:p-5 shadow-md flex items-start gap-3.5 ${containerClasses}`}>
-      <div className={`p-1.5 rounded-lg bg-slate-900/60 shrink-0 ${iconClasses}`}>
-        <AlertTriangle className="w-5 h-5" />
+    <aside
+      role="note"
+      className={`border rounded-xl p-4 sm:p-5 flex items-start gap-3.5 ${containerClasses}`}
+    >
+      <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${iconClasses}`} />
+      <div className="space-y-1 text-sm sm:text-base leading-relaxed flex-1 min-w-0">
+        <h4 className="font-bold text-txt-primary">{title}</h4>
+        <div className="text-txt-secondary text-sm sm:text-[15px] leading-6">{children}</div>
       </div>
-      <div className="space-y-1 text-xs md:text-sm leading-relaxed flex-1">
-        <h4 className="font-bold tracking-tight text-white">{title}</h4>
-        <div className="text-slate-300">{children}</div>
-      </div>
-    </div>
+    </aside>
   );
 };

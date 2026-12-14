@@ -41,7 +41,7 @@ class AnalysisOrchestrator:
         self.prompt_builder = PromptBuilderService()
         self.llm = LLMService()
         self.parser = Parser()
-        self.http_client = httpx.AsyncClient(timeout=30.0)
+
 
     async def analyze(self, url: str, captured_gig: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
@@ -63,24 +63,16 @@ class AnalysisOrchestrator:
         # 4. Serialize searchable text for embedding
         searchable_text = self._serialize_gig_for_embedding(parsed_gig)
 
-        # 5. Generate embedding for current gig
+        # Retrieval is optional. A failed embedding should not abort an analysis of captured data.
+        competitors = []
         try:
             embedding = await self.embedding_service.generate_embedding_async(searchable_text)
-        except Exception:
-            embedding = await asyncio.to_thread(
-                self.embedding_service.generate_embedding,
-                searchable_text
+            competitors = await asyncio.to_thread(
+                self.vector_search.search_similar_gigs, embedding=embedding, limit=20,
+                exclude_gig_id=parsed_gig.get("gig", {}).get("gig_id"),
             )
-
-        # 6. Retrieve top 20 similar gigs from the vector database
-        # Exclude current gig from candidates if a gig_id is already assigned/tracked
-        current_gig_id = parsed_gig.get("gig", {}).get("gig_id")
-        competitors = await asyncio.to_thread(
-            self.vector_search.search_similar_gigs,
-            embedding=embedding,
-            limit=20,
-            exclude_gig_id=current_gig_id
-        )
+        except Exception as exc:
+            logger.warning("Fiverr benchmark retrieval unavailable: %s", type(exc).__name__)
 
         # 7. Compile market context insights from cohorts
         market_context = await asyncio.to_thread(
@@ -97,17 +89,9 @@ class AnalysisOrchestrator:
         )
 
         # 9. Send prompts to Gemini for recommendations
-        try:
-            recommendations = await self.llm.generate_recommendations_async(
-                system_prompt=prompts["system_prompt"],
-                user_prompt=prompts["user_prompt"]
-            )
-        except Exception:
-            recommendations = await asyncio.to_thread(
-                self.llm.generate_recommendations,
-                system_prompt=prompts["system_prompt"],
-                user_prompt=prompts["user_prompt"]
-            )
+        recommendations = await self.llm.generate_recommendations_async(
+            system_prompt=prompts["system_prompt"], user_prompt=prompts["user_prompt"]
+        )
 
         self._apply_captured_metrics(recommendations, parsed_gig, market_context)
 
@@ -192,10 +176,8 @@ class AnalysisOrchestrator:
 
         logger.info(f"RAG Orchestrator: Sending HTTP POST request to external scraper: {self.SCRAPER_URL}")
         try:
-            response = await self.http_client.post(
-                self.SCRAPER_URL,
-                json={"url": url},
-            )
+            async with httpx.AsyncClient(timeout=120.0) as client:
+                response = await client.post(self.SCRAPER_URL, json={"url": url})
             response.raise_for_status()
             return response.json()
         except httpx.HTTPStatusError as e:

@@ -2,6 +2,7 @@
 Embedding Service powered by Google GenAI SDK (google-genai).
 Provides synchronous and asynchronous text embedding vector generation.
 """
+import asyncio
 import logging
 from typing import List, Optional
 # pyrefly: ignore [missing-import]
@@ -95,19 +96,5 @@ class EmbeddingService:
         if not text or not text.strip():
             raise ValueError("Text content cannot be empty for embedding generation.")
 
-        logger.debug(f"Requesting async embedding from model: {self.model}")
-        config_dict = {"output_dimensionality": self.dimension}
-
-        try:
-            response = await self.client.aio.models.embed_content(
-                model=self.model,
-                contents=text,
-                config=config_dict
-            )
-            if response and response.embeddings:
-                return response.embeddings[0].values
-            else:
-                raise RuntimeError("Response from Google GenAI API missing embeddings values.")
-        except Exception as e:
-            logger.error(f"Async embedding generation failed: {e}")
-            raise
+        # Flask runs each analysis on its own loop. Keep the shared SDK transport synchronous.
+        return await asyncio.to_thread(self.generate_embedding_once, text, timeout_ms=5500)

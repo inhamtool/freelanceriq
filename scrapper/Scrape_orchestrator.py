@@ -15,7 +15,7 @@ still exists as a generated column for reads, but it can no longer be
 written to directly, so all updates go through `status`.
 
 ENV VARS:
-    DATABASE_URL    e.g. set in your local environment
+    DATABASE_URL    e.g. postgresql://user:pass@localhost:5432/fiverriq
     FLASK_API_URL   e.g. http://localhost:5000  (no trailing slash, no /api/scrape)
 
 USAGE:

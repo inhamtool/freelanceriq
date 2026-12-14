@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LinkedIn RAG Job Analyzer</title>
+    <title>FreelancerIQ — Evidence-First Profile &amp; Gig Optimization</title>
     <!-- Google Fonts: Inter (400, 500, 600, 700) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
       (function() {
         try {
           var saved = localStorage.getItem('theme');
-          var theme = saved ? saved : 'dark';
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
           if (theme === 'dark') {
             document.documentElement.classList.add('dark');
             document.documentElement.classList.remove('light');
@@ -25,7 +25,7 @@
       })();
     </script>
   </head>
-  <body class="bg-app-bg text-txt-primary font-sans antialiased selection:bg-accent selection:text-white transition-colors duration-200">
+  <body class="bg-app-bg text-txt-primary font-sans antialiased selection:bg-accent selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

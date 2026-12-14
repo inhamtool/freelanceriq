@@ -18,7 +18,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return saved;
       }
     }
-    return 'dark';
+    return 'light';
   });
 
   const applyTheme = (newTheme: Theme) => {

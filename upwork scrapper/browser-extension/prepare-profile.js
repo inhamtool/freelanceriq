@@ -48,11 +48,12 @@ export async function prepareProfile(expectedUrl,readOnly=false, expandAbout=fal
     }
   }
   const visited=new WeakSet();
-  const deadline=performance.now()+ (linked?45000:15000);
+  const deadline=performance.now()+ (linked?(expandAbout?6000:45000):15000);
   remember();
   if(readOnly){
     if(expandAbout){await wait(250);remember();}
-    return samePage()?{sections,detailLinks}:{sections:{},detailLinks:{}};
+    const needsExpansion=Boolean(main.querySelector(selector) || sections.About?.match(/(?:see more|show more)\s*$/i));
+    return samePage()?{sections,detailLinks,needsExpansion}:{sections:{},detailLinks:{}};
   }
   for(let step=0;step<32 && samePage() && performance.now()<deadline;step++){
     const next=[...main.querySelectorAll(selector)].find(el=>!visited.has(el) && el.getClientRects().length);
@@ -64,7 +65,7 @@ export async function prepareProfile(expectedUrl,readOnly=false, expandAbout=fal
     remember();
   }
   // A profile can lazy-load on viewport movement even without placeholder elements.
-  if(linked){
+  if(linked && !expandAbout){
     let viewport=main;
     while(viewport && (viewport.scrollHeight<=viewport.clientHeight+2 || !/(auto|scroll)/.test(getComputedStyle(viewport).overflowY)))viewport=viewport.parentElement;
     viewport=viewport||document.scrollingElement;

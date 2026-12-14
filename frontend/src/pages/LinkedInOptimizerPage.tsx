@@ -10,6 +10,7 @@ import { RecommendationsTable } from '../components/RecommendationsTable';
 import { CopyPasteBox } from '../components/CopyPasteBox';
 import { SectionCard } from '../components/SectionCard';
 import { ProfileAvatar } from '../components/ProfileAvatar';
+import { CaptureSource } from '../components/CaptureSource';
 import { safeGet } from '../utils/format';
 import { SCORE_WEIGHTS } from '../utils/constants';
 import type { LinkedInProfile, LinkedInAnalyzeResponse } from '../api/types';
@@ -25,14 +26,19 @@ export const LinkedInOptimizerPage: React.FC = () => {
   const loadMutation = useLoadLinkedIn();
   const analyzeMutation = useAnalyzeLinkedIn();
 
-  const handleLoadProfile = (url: string) => {
+  const handleLoadProfile = (url: string, refresh = false) => {
     setCurrentUrl(url);
-    setActiveProfile(null);
-    setAnalysisResult(null);
+    if (!refresh) {
+      analyzeMutation.reset();
+      setActiveProfile(null);
+      setAnalysisResult(null);
+    }
 
-    loadMutation.mutate({ url, html: importedHtml }, {
+    loadMutation.mutate({ url, html: refresh ? undefined : importedHtml, refresh }, {
       onSuccess: (data) => {
         if (data.success && data.profile) {
+          analyzeMutation.reset();
+          setAnalysisResult(null);
           setActiveProfile(data.profile);
         }
       },
@@ -53,7 +59,7 @@ export const LinkedInOptimizerPage: React.FC = () => {
   const isPartialData = analysis && (analysis.overall_score == null || !analysis.swot || !analysis.recommendations);
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 md:px-8 space-y-8">
+    <div className="analyzer-page max-w-7xl mx-auto py-8 px-4 md:px-8 space-y-8">
       {/* Header & Step 1 URL Form */}
       <div className="text-center space-y-4 max-w-3xl mx-auto">
         <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight flex items-center justify-center gap-3">
@@ -68,6 +74,7 @@ export const LinkedInOptimizerPage: React.FC = () => {
           placeholder="https://www.linkedin.com/in/username"
           onSubmit={handleLoadProfile}
           loading={loadMutation.isPending}
+          disabled={analyzeMutation.isPending}
           buttonText="Load Profile Data"
           initialValue={currentUrl}
         />
@@ -102,7 +109,7 @@ export const LinkedInOptimizerPage: React.FC = () => {
         <div className="max-w-3xl mx-auto">
           <ErrorBox
             message={loadMutation.error?.message || 'Failed to load LinkedIn Profile.'}
-            onRetry={() => handleLoadProfile(currentUrl)}
+            onRetry={() => handleLoadProfile(currentUrl, loadMutation.variables?.refresh)}
           />
           {/connector.*(?:out of date|reload the unpacked connector)/i.test(loadMutation.error.message) && (
             <a href="http://127.0.0.1:3000/" target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-sky-300 underline">
@@ -158,6 +165,7 @@ export const LinkedInOptimizerPage: React.FC = () => {
           {/* Profile Snapshot */}
           <SectionCard title="Extracted Profile Signals" subtitle="About, Skills, and other available sections from this capture">
             <div className="space-y-6">
+              <CaptureSource profile={activeProfile} refresh={() => handleLoadProfile(currentUrl, true)} disabled={analyzeMutation.isPending} />
               {/* Header Info */}
               <div className="flex flex-col md:flex-row items-start md:items-center gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
                 <ProfileAvatar
@@ -175,7 +183,7 @@ export const LinkedInOptimizerPage: React.FC = () => {
                     </span>
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-sky-400" />
-                      {activeProfile.followers ? `${activeProfile.followers.toLocaleString()} Followers` : 'Followers count not listed'} • {activeProfile.connections ? `${activeProfile.connections.toLocaleString()} Connections` : 'Connections not listed'}
+                      {activeProfile.followers != null ? `${activeProfile.followers.toLocaleString()} Followers` : 'Followers count not listed'} • {activeProfile.connections != null ? `${activeProfile.connections.toLocaleString()} Connections` : 'Connections not listed'}
                     </span>
                   </div>
                 </div>
@@ -302,7 +310,12 @@ export const LinkedInOptimizerPage: React.FC = () => {
       {analysis && (
         <div className="space-y-8 pt-4">
           {/* Partial Data Alert Notice if Gemini was overloaded */}
-          {isPartialData && (
+          {analysis.mode === 'local' ? (
+            <p role="status" className="text-sm text-txt-secondary">
+              AI was unavailable. This local review scores the checks passed in each captured section.
+              {' '}The reviewed sections cover {analysis.score_coverage}% of the original weights.
+            </p>
+          ) : isPartialData && (
             <div className="flex items-center gap-3 p-4 bg-amber-950/30 border border-amber-800/50 rounded-xl text-amber-300 text-xs md:text-sm">
               <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
               <span>
@@ -320,7 +333,7 @@ export const LinkedInOptimizerPage: React.FC = () => {
             {/* Overall Score Gauge + 5 Breakdown Bars */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <SectionCard title="Overall Profile Score" className="flex flex-col items-center justify-center">
-                <ScoreRing score={analysis.overall_score} />
+                {analysis.overall_score == null ? <p className="text-sm text-txt-secondary">Insufficient evidence for a total</p> : <ScoreRing score={analysis.overall_score} />}
               </SectionCard>
 
               <SectionCard title="Score Breakdown (Weighted)" className="lg:col-span-2">
@@ -335,6 +348,21 @@ export const LinkedInOptimizerPage: React.FC = () => {
               </SectionCard>
             </div>
 
+            {analysis.mode === 'local' ? <>
+              <SectionCard title="Section Review">
+                <dl className="space-y-4 text-sm">
+                  {Object.entries(analysis.criteria ?? {}).map(([key, item]) => (
+                    <div key={key}>
+                      <dt className="font-semibold capitalize">{key}</dt>
+                      <dd className="text-txt-secondary">{item.reason}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </SectionCard>
+              {!!analysis.recommendations?.length && <SectionCard title="Prioritized Recommendations">
+                <RecommendationsTable recommendations={analysis.recommendations} />
+              </SectionCard>}
+            </> : <>
             {/* Headline & SEO Breakdown */}
             <SectionCard title="Headline & SEO Cohort Comparison">
               <div className="space-y-4">
@@ -360,15 +388,15 @@ export const LinkedInOptimizerPage: React.FC = () => {
             </SectionCard>
 
             {/* Skills Gap with pct_of_cohort */}
-            {analysis.skills_gap?.suggested_skills_ranked && (
-              <SectionCard title="Cohort Skills Gap Analysis" subtitle="Skills found in top profile benchmark vectors">
+            {!!analysis.skills_gap?.suggested_skills_ranked?.length && (
+              <SectionCard title="Suggested Skills" subtitle="Percentages reflect measured cohort frequencies where available.">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {analysis.skills_gap.suggested_skills_ranked.map((item, idx) => (
                     <div key={idx} className="bg-slate-950/60 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
                       <span className="font-medium text-slate-200 text-xs">{item.skill}</span>
-                      <span className="text-xs bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded font-mono">
-                        {item.pct_of_cohort || 0}% cohort
-                      </span>
+                      {item.pct_of_cohort != null && <span className="text-xs bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded font-mono">
+                        {item.pct_of_cohort}% cohort
+                      </span>}
                     </div>
                   ))}
                 </div>
@@ -486,12 +514,13 @@ export const LinkedInOptimizerPage: React.FC = () => {
                 {analysis.skills_gap?.suggested_skills_ranked && analysis.skills_gap.suggested_skills_ranked.length > 0 && (
                   <CopyPasteBox
                     title="Recommended Skills to Add"
-                    subtitle="Highest frequency skills among top candidate cohort"
-                    content={analysis.skills_gap.suggested_skills_ranked.map((s) => `${s.skill} (${s.pct_of_cohort || 0}% of cohort)`).join(', ')}
+                    subtitle="Review these suggestions against your experience"
+                    content={analysis.skills_gap.suggested_skills_ranked.map((s) => s.skill).join(', ')}
                   />
                 )}
               </div>
             </SectionCard>
+            </>}
           </div>
         </div>
       )}

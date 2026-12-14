@@ -1,7 +1,6 @@
 import http from 'node:http';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { setTimeout as delay } from 'node:timers/promises';
 import { platformFor } from './platforms/index.js';
 import { openStore } from './storage.js';
 import { scrapeProfile } from './scraper.js';
@@ -12,6 +11,8 @@ import {supplementFromText} from './platforms/visible-sections.js';
 import {withSuggestionInputs} from './platforms/linkedin-inputs.js';
 const root = new URL('./',import.meta.url);
 const expectedConnector=JSON.parse(readFileSync(new URL('./browser-extension/manifest.json',root),'utf8')).version;
+// Existing pairings support the same capture protocol.
+const minimumConnector='1.15.0';
 mkdirSync(new URL('./data/',root),{recursive:true});
 const store = openStore(process.env.PROFILE_DB || fileURLToPath(new URL('./data/profiles.sqlite',root)));
 let port = Number(process.env.PORT || 3000);
@@ -21,31 +22,26 @@ const extension=new ExtensionBridge(process.env.PROFILE_DB===':memory:'?null:fil
 const jobs=new JobManager();
 const fypOrigins=(process.env.FYP_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
 for(const origin of fypOrigins){const u=new URL(origin);if(!['localhost','127.0.0.1'].includes(u.hostname)||!['http:','https:'].includes(u.protocol)||u.origin!==origin)throw new Error('FYP_ORIGINS must contain exact localhost origins.');}
-async function extractRemote(adapter,sourceUrl,update=()=>{}) {
-  if(adapter.id==='linkedin' && !extension.status().versions.includes(expectedConnector)) {
-    // The app wakes its browser connector after sending the request.
-    await delay(1800);
-  }
-  if(adapter.id==='linkedin' && extension.status().connected) {
+async function extractRemote(adapter,sourceUrl,update=()=>{},browserOnly=false) {
+  async function viaConnector(timeout) {
     update('waiting_for_extension');
-    const {html,connectorVersion}=await extension.request(sourceUrl,65000,expectedConnector);
+    const {html,connectorVersion}=await extension.request(sourceUrl,timeout,minimumConnector,{waitForPoll:true});
     update('parsing_profile');
     return {html,record:{...adapter.extractProfile(html,sourceUrl),platform:adapter.id,method:'browser-extension',connectorVersion}};
+  }
+  if(browserOnly)return viaConnector(80000);
+  // Queue before the first heartbeat, including immediately after a Vault restart.
+  if(adapter.id==='linkedin') {
+    try { return await viaConnector(65000); }
+    catch(error) { if(error.code!=='EXTENSION_NOT_CONNECTED')throw error; }
   }
   try {
     return await scrapeProfile(sourceUrl,{onStage:update});
   } catch(directError) {
-    if(!extension.status().connected) {
-      throw Object.assign(new Error(`${directError.message} Pair the browser connector above, then retry so the signed-in browser can load this profile.`),{code:directError.code || 'EXTRACTION_FAILED',cause:directError});
+    if(adapter.id==='linkedin') {
+      throw new Error('Open FreelancerIQ in your paired browser and check that LinkedIn is signed in. You can also import saved HTML.',{cause:directError});
     }
-    update('waiting_for_extension');
-    try {
-      const {html,connectorVersion}=await extension.request(sourceUrl,undefined,adapter.id==='linkedin'?expectedConnector:undefined);
-      update('parsing_profile');
-      return {html,record:{...adapter.extractProfile(html,sourceUrl),platform:adapter.id,method:'browser-extension',connectorVersion}};
-    } catch(extensionError) {
-      throw Object.assign(new Error(`${directError.message} Browser connector fallback failed: ${extensionError.message}`),{code:directError.code || 'EXTRACTION_FAILED',cause:directError});
-    }
+    return viaConnector(70000);
   }
 }
 const server = http.createServer(async(req,res)=>{
@@ -55,12 +51,13 @@ const server = http.createServer(async(req,res)=>{
   if (![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host)) return send(403,{error:'Invalid host.'});
   const url = new URL(req.url,`http://127.0.0.1:${port}`);
   const ownOrigins=[`http://localhost:${port}`,`http://127.0.0.1:${port}`];
-  if(['/api/extension/next','/api/extension/result'].includes(url.pathname)){
+  if(['/api/extension/next','/api/extension/result','/api/extension/check'].includes(url.pathname)){
     const origin=req.headers.origin;
     if(origin && !/^chrome-extension:\/\/[a-p]{32}$/.test(origin))return send(403,{error:'Only the paired browser extension can use this endpoint.'});
     if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');}
     if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Headers','Content-Type, X-Profile-Vault-Key');res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');res.writeHead(204);return res.end();}
     if(!extension.authorized(req.headers['x-profile-vault-key']))return send(401,{error:'Invalid pairing code. Copy the current code from Profile Vault.'});
+    if(req.method==='GET' && url.pathname.endsWith('/check'))return send(200,{ok:true});
     try{
       if(req.method==='GET' && url.pathname.endsWith('/next'))return send(200,{job:extension.next(url.searchParams.get('v'),url.searchParams.get('fiverr')==='1')});
       if(req.method==='POST' && url.pathname.endsWith('/result')){
@@ -88,9 +85,10 @@ const server = http.createServer(async(req,res)=>{
     }
     if(req.method==='GET' && url.pathname==='/api/linkedin/status'){
       const state=extension.status();
-      let note='Open the paired browser and click Check connection. For a first-time installation, follow the pairing steps above.';
-      if(state.connected)note=state.version===expectedConnector?'Browser connector '+state.version+' connected.':
-        'Connected connector '+(state.version||'(version unavailable)')+'. This workspace has '+expectedConnector+'. Reload Profile Vault Local Connector in your signed-in browser, refresh this page and check again.';
+      let note='Waiting for the paired browser. An existing pairing resumes automatically when you open that browser.';
+      if(state.connected)note=state.version && state.version.localeCompare(minimumConnector,'en',{numeric:true})>=0
+        ? 'Browser connector '+state.version+' connected. Pairing is saved.'
+        : 'Reload Profile Vault Local Connector in your paired browser to update it.';
       return send(200,{...state,expectedVersion:expectedConnector,note});
     }
     if(req.method==='GET' && url.pathname==='/api/extension/pairing')return send(200,{key:extension.key});
@@ -131,7 +129,7 @@ const server = http.createServer(async(req,res)=>{
       }
       try{
         const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        return send(200,await extension.request(input.url,26000,expectedConnector,{fiverr:true}));
+        return send(200,await extension.request(input.url,34000,minimumConnector,{fiverr:true}));
       }catch(error){
         return send(422,{error:error.message});
       }
@@ -152,13 +150,18 @@ const server = http.createServer(async(req,res)=>{
         const adapter = platformFor(input.url);
         const sourceUrl = adapter.profileUrl(input.url);
         if (input.html !== undefined && (typeof input.html !== 'string' || !input.html.trim())) return send(400,{error:'Select a non-empty HTML file.'});
+        const saved = input.reuse===true && input.html===undefined && !req.headers.origin
+          ? store.recent(sourceUrl,adapter.id) : null;
+        if(saved?.captureSource==='recent')return send(200,saved);
         try {
           const {html,record} = input.html!==undefined
             ? {html:input.html,record:{...adapter.extractProfile(input.html,sourceUrl),platform:adapter.id,method:'html-import'}}
             : await extractRemote(adapter,sourceUrl);
+          if(saved && adapter.id==='linkedin' && withSuggestionInputs(record).suggestionInputs.missingFields.includes('skills'))return send(200,{...saved,captureSource:'fallback'});
           const id = store.save(record,html);
           return send(201,withSuggestionInputs({id,...record}));
         } catch(error) {
+          if(saved)return send(200,saved);
           const record = {sourceUrl,platform:adapter.id,extractedAt:new Date().toISOString(),status:'failed',method:input.html!==undefined?'html-import':'automatic',error:error.message,errorCode:error.code || 'EXTRACTION_FAILED'};
           const id = store.save(record);
           return send(422,withSuggestionInputs({id,...record}));
@@ -181,7 +184,7 @@ const server = http.createServer(async(req,res)=>{
           update(input.html!==undefined?'parsing_html':adapter.id==='linkedin'?'waiting_for_extension':'fetching_profile');
           const extracted=input.html!==undefined
             ? {html:input.html,record:{...adapter.extractProfile(input.html,sourceUrl),platform:adapter.id,method:'html-import'}}
-            : await extractRemote(adapter,sourceUrl,update);
+            : await extractRemote(adapter,sourceUrl,update,input.browser===true);
           const id=store.save(extracted.record,extracted.html);
           return withSuggestionInputs({id,...extracted.record});
         } catch(error) {

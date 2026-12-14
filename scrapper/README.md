@@ -62,7 +62,7 @@ fiverr_profile_scraper/
 
 ```bash
 # 1. Navigate to project folder
-cd "c:\Users\Inham\Downloads\freelancer profile\fiverr_profile_scraper"
+cd scrapper
 
 # 2. Create virtual environment (optional but recommended)
 python -m venv .venv

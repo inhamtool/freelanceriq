@@ -16,12 +16,12 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-md space-y-4 ${className}`}>
+    <div className={`iq-card p-5 sm:p-6 space-y-4 ${className}`}>
       {(title || subtitle || action) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-subtle-border">
           <div>
-            {title && <h3 className="text-lg font-bold text-slate-100 tracking-tight">{title}</h3>}
-            {subtitle && <p className="text-xs md:text-sm text-slate-400 mt-0.5">{subtitle}</p>}
+            {title && <h3 className="text-lg font-bold text-txt-primary tracking-tight">{title}</h3>}
+            {subtitle && <p className="text-xs md:text-sm text-txt-secondary mt-0.5">{subtitle}</p>}
           </div>
           {action && <div>{action}</div>}
         </div>

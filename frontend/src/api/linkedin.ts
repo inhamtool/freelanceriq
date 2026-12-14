@@ -1,15 +1,11 @@
 import { apiClient } from './client';
+import { withConnector } from './connector';
 import type { LinkedInLoadResponse, LinkedInAnalyzeResponse } from './types';
 
-export const loadLinkedInProfile = async (url: string, html?: string): Promise<LinkedInLoadResponse> => {
-  const wakeConnector = () => window.dispatchEvent(new Event('profile-vault-poll'));
-  const wakeTimer = html ? undefined : window.setInterval(wakeConnector, 750);
-  try {
-    const response = await apiClient.post<LinkedInLoadResponse>('/api/load-linkedin', { url, ...(html ? { html } : {}) });
-    return response.data;
-  } finally {
-    window.clearInterval(wakeTimer);
-  }
+export const loadLinkedInProfile = async (url: string, html?: string, refresh = false): Promise<LinkedInLoadResponse> => {
+  const load = () => apiClient.post<LinkedInLoadResponse>('/api/load-linkedin', { url, refresh, ...(html ? { html } : {}) }, { timeout: 160000 });
+  const response = await (html ? load() : withConnector(load));
+  return response.data;
 };
 
 export const analyzeLinkedInProfile = async (url: string, captureId?: number): Promise<LinkedInAnalyzeResponse> => {

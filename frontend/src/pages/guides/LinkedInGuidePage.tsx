@@ -1,6 +1,8 @@
 import React from 'react';
+import { Check, X } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { linkedinGuideData } from '../../content/guides/linkedinGuide';
+import { GuideLayout, type GuideTocItem } from '../../components/guides/GuideLayout';
 import { GuideHero } from '../../components/guides/GuideHero';
 import { GuideSection } from '../../components/guides/GuideSection';
 import { LimitsTable } from '../../components/guides/LimitsTable';
@@ -9,79 +11,73 @@ import { WarningBox } from '../../components/guides/WarningBox';
 import { Checklist } from '../../components/guides/Checklist';
 import { GuideFAQ } from '../../components/guides/GuideFAQ';
 import { GuideCTA } from '../../components/guides/GuideCTA';
-import { Check, X, Sparkles, Target, Award, Tag, MessageSquare, Layers, Briefcase, UserCheck } from 'lucide-react';
+
+const TOC_ITEMS: GuideTocItem[] = [
+  { id: 'phase-0', number: '01', label: 'Pre-Optimization & Custom URL' },
+  { id: 'phase-1', number: '02', label: 'Profile Architecture & Visuals' },
+  { id: 'phase-2', number: '03', label: 'Field Limits & About Blueprint' },
+  { id: 'phase-3', number: '04', label: 'Headline Formula & Sections' },
+  { id: 'checklist', number: '05', label: 'Optimization Checklist' },
+  { id: 'faqs', number: '06', label: 'Frequently Asked Questions' },
+];
 
 export const LinkedInGuidePage: React.FC = () => {
-  // Inject SEO title & meta description
   usePageMeta(linkedinGuideData.meta.title, linkedinGuideData.meta.description);
 
   return (
-    <div className="py-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      {/* HERO SECTION */}
-      <GuideHero
-        title={linkedinGuideData.hero.h1}
-        subtitle={linkedinGuideData.hero.subtitle}
-        policyNote={linkedinGuideData.meta.policyNote}
-        readTimeMinutes={linkedinGuideData.meta.readTimeMinutes}
-        updatedDate={linkedinGuideData.meta.updatedDate}
-      />
-
-      {/* PHASE 0 — PRE-OPTIMIZATION & IDENTITY SETUP */}
+    <GuideLayout
+      breadcrumbLabel="LinkedIn Profile Setup"
+      toc={TOC_ITEMS}
+      ctaLabel="Open LinkedIn Optimizer"
+      ctaHref="/linkedin"
+      hero={
+        <GuideHero
+          title={linkedinGuideData.hero.h1}
+          subtitle={linkedinGuideData.hero.subtitle}
+          policyNote={linkedinGuideData.meta.policyNote}
+          readTimeMinutes={linkedinGuideData.meta.readTimeMinutes}
+          updatedDate={linkedinGuideData.meta.updatedDate}
+        />
+      }
+    >
+      {/* 01 — PHASE 0 */}
       <GuideSection
         id="phase-0"
+        number="01"
         title={linkedinGuideData.phase0.title}
         subtitle="Foundational preparation to ensure your LinkedIn profile ranks in Recruiter search filters."
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-slate-950/50 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <Target className="w-4 h-4" />
-              <span>Niche-First Focus</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase0.nicheFirst}
-            </p>
+        <div className="space-y-5">
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-semibold text-txt-primary">Niche-First Focus</h3>
+            <p>{linkedinGuideData.phase0.nicheFirst}</p>
           </div>
-
-          <div className="bg-slate-950/50 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <Award className="w-4 h-4" />
-              <span>Portfolio & Media Assets</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase0.portfolioPrep}
-            </p>
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-semibold text-txt-primary">Portfolio &amp; Media Assets</h3>
+            <p>{linkedinGuideData.phase0.portfolioPrep}</p>
           </div>
-
-          <div className="bg-slate-950/50 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <Sparkles className="w-4 h-4" />
-              <span>Cohort Benchmark Research</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase0.competitorResearch}
-            </p>
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-semibold text-txt-primary">Cohort Benchmark Research</h3>
+            <p>{linkedinGuideData.phase0.competitorResearch}</p>
           </div>
         </div>
 
-        {/* Custom URL Warning Box */}
         <WarningBox title={linkedinGuideData.phase0.usernameCallout.warningTitle}>
           <p>{linkedinGuideData.phase0.usernameCallout.warningText}</p>
         </WarningBox>
 
-        {/* Custom URL Examples Table */}
-        <div className="space-y-2">
-          <h4 className="text-xs uppercase font-mono tracking-wider text-slate-400 font-bold">
-            Custom URL Strategy: Recommended vs Default Handles
-          </h4>
+        <div className="space-y-3">
+          <h3 className="text-base font-semibold text-txt-primary">
+            Custom URL Strategy: Recommended vs. Default Handles
+          </h3>
           <LimitsTable
             data={linkedinGuideData.phase0.usernameCallout.examplesTable}
             columns={[
               {
                 header: 'Recommended Handle',
                 accessor: (row) => (
-                  <span className="font-mono font-bold text-sky-400 flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-sky-400" />
+                  <span className="font-mono font-semibold text-primary-text inline-flex items-center gap-1.5">
+                    <Check className="w-4 h-4 text-teal shrink-0" />
                     {row.good}
                   </span>
                 ),
@@ -89,280 +85,259 @@ export const LinkedInGuidePage: React.FC = () => {
               {
                 header: 'Poor Handle',
                 accessor: (row) => (
-                  <span className="font-mono text-rose-400 flex items-center gap-1.5 line-through">
-                    <X className="w-4 h-4 text-rose-400" />
+                  <span className="font-mono text-danger inline-flex items-center gap-1.5 line-through">
+                    <X className="w-4 h-4 shrink-0" />
                     {row.bad}
                   </span>
                 ),
               },
               {
                 header: 'Rationale',
-                accessor: (row) => <span className="text-slate-300">{row.explanation}</span>,
+                accessor: (row) => <span className="text-txt-secondary">{row.explanation}</span>,
               },
             ]}
           />
         </div>
       </GuideSection>
 
-      {/* PHASE 1 — PROFILE ARCHITECTURE & VISUAL IDENTITY */}
+      {/* 02 — PHASE 1 */}
       <GuideSection
         id="phase-1"
+        number="02"
         title={linkedinGuideData.phase1.title}
         subtitle="Follow these step-by-step profile optimization and branding procedures."
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <ol className="space-y-5 border-l-2 border-app-border pl-5">
           {linkedinGuideData.phase1.steps.map((step) => (
-            <div
-              key={step.stepNumber}
-              className="bg-slate-950/60 border border-slate-800 p-5 rounded-xl space-y-2 relative overflow-hidden"
-            >
-              <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 font-mono font-bold text-xs flex items-center justify-center border border-sky-500/30">
-                {step.stepNumber}
-              </div>
-              <h3 className="text-sm font-bold text-white tracking-tight">{step.title}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">{step.description}</p>
-            </div>
+            <li key={step.stepNumber} className="space-y-1">
+              <span className="text-xs font-mono font-semibold text-primary-text uppercase tracking-wider">
+                Step 0{step.stepNumber}
+              </span>
+              <h3 className="text-lg font-semibold text-txt-primary">{step.title}</h3>
+              <p className="text-txt-secondary">{step.description}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </GuideSection>
 
-      {/* PHASE 2 — PROFILE FIELD LIMITS & SEO CORE */}
+      {/* 03 — PHASE 2 */}
       <GuideSection
         id="phase-2"
+        number="03"
         title={linkedinGuideData.phase2.title}
         subtitle={linkedinGuideData.phase2.subtitle}
       >
         <div className="space-y-3">
-          <h3 className="text-sm uppercase font-mono tracking-wider text-slate-400 font-bold">
-            LinkedIn Profile Field Character Budgets & Strategy
+          <h3 className="text-base font-semibold text-txt-primary">
+            LinkedIn Profile Field Character Budgets &amp; Strategy
           </h3>
           <LimitsTable
             data={linkedinGuideData.phase2.limitsTable}
             columns={[
               {
                 header: 'Profile Field',
-                accessor: (row) => <span className="font-bold text-white">{row.field}</span>,
+                accessor: (row) => <span className="font-semibold text-txt-primary">{row.field}</span>,
               },
               {
-                header: 'Character / Item Limit',
+                header: 'Limit',
                 accessor: (row) => (
-                  <span className="font-mono text-sky-400 font-semibold px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20 text-xs">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-primary-soft text-primary-text whitespace-nowrap">
                     {row.limit}
                   </span>
                 ),
               },
               {
                 header: 'Optimization Strategy',
-                accessor: (row) => <span className="text-slate-300">{row.strategy}</span>,
+                accessor: (row) => <span className="text-txt-secondary">{row.strategy}</span>,
               },
             ]}
           />
         </div>
 
-        {/* 4-PART ABOUT SECTION BLUEPRINT */}
-        <div className="bg-slate-950/70 border border-slate-800 p-5 rounded-xl space-y-4">
-          <h3 className="text-base font-bold text-white tracking-tight">
+        {/* 4-Part About Blueprint */}
+        <div className="space-y-3 pt-2">
+          <h3 className="text-lg font-semibold text-txt-primary">
             {linkedinGuideData.phase2.bioFormula.title}
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <ol className="divide-y divide-subtle-border border border-app-border rounded-xl bg-surface-1">
             {linkedinGuideData.phase2.bioFormula.parts.map((part, idx) => (
-              <div key={idx} className="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-1">
-                <span className="text-xs font-bold text-sky-400 block">{part.name}</span>
-                <p className="text-xs text-slate-400">{part.description}</p>
-              </div>
+              <li key={idx} className="px-4 py-3 text-sm sm:text-base">
+                <span className="font-semibold text-primary-text">{part.name}: </span>
+                <span className="text-txt-secondary">{part.description}</span>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
 
-        {/* REAL ABOUT SECTION EXAMPLE */}
-        <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-sky-500/30 p-5 rounded-xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        {/* Real About Section Example */}
+        <div className="rounded-xl border border-app-border bg-surface-1 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-subtle-border">
             <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">
-                Real Profile Sample — {linkedinGuideData.phase2.bioExample.role}
+              <span className="text-xs font-mono uppercase tracking-wider text-primary-text font-semibold block">
+                Example — {linkedinGuideData.phase2.bioExample.role}
               </span>
-              <h3 className="text-sm font-bold text-white">High-Converting LinkedIn About Section Sample</h3>
+              <h3 className="text-base font-bold text-txt-primary">
+                High-Converting LinkedIn About Section Sample
+              </h3>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">
-                {linkedinGuideData.phase2.bioExample.characterCount} / 2,600 Characters Budget
-              </span>
-            </div>
+            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-primary-soft text-primary-text font-semibold tabular-nums">
+              {linkedinGuideData.phase2.bioExample.characterCount} / 2,600 Characters
+            </span>
           </div>
 
-          <pre className="whitespace-pre-wrap font-sans text-xs md:text-sm text-slate-200 bg-slate-950/80 p-4 rounded-lg border border-slate-800 leading-relaxed font-medium">
+          <pre className="whitespace-pre-wrap font-sans text-sm sm:text-[15px] text-txt-primary bg-app-bg p-4 rounded-lg border border-subtle-border leading-relaxed">
             {linkedinGuideData.phase2.bioExample.content}
           </pre>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2">
-            <div className="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-              <span className="text-sky-400 font-bold">Hook: </span>
-              <span className="text-slate-300">{linkedinGuideData.phase2.bioExample.breakdown.hook}</span>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-1">
+            <div>
+              <dt className="font-semibold text-primary-text">Hook</dt>
+              <dd className="text-txt-secondary">{linkedinGuideData.phase2.bioExample.breakdown.hook}</dd>
             </div>
-            <div className="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-              <span className="text-sky-400 font-bold">Core Stack: </span>
-              <span className="text-slate-300">{linkedinGuideData.phase2.bioExample.breakdown.services}</span>
+            <div>
+              <dt className="font-semibold text-primary-text">Core Stack</dt>
+              <dd className="text-txt-secondary">{linkedinGuideData.phase2.bioExample.breakdown.services}</dd>
             </div>
-            <div className="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-              <span className="text-sky-400 font-bold">Metrics & Proof: </span>
-              <span className="text-slate-300">{linkedinGuideData.phase2.bioExample.breakdown.proof}</span>
+            <div>
+              <dt className="font-semibold text-primary-text">Metrics &amp; Proof</dt>
+              <dd className="text-txt-secondary">{linkedinGuideData.phase2.bioExample.breakdown.proof}</dd>
             </div>
-            <div className="bg-slate-900/60 p-2.5 rounded border border-slate-800">
-              <span className="text-sky-400 font-bold">CTA: </span>
-              <span className="text-slate-300">{linkedinGuideData.phase2.bioExample.breakdown.cta}</span>
+            <div>
+              <dt className="font-semibold text-primary-text">CTA</dt>
+              <dd className="text-txt-secondary">{linkedinGuideData.phase2.bioExample.breakdown.cta}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </GuideSection>
 
-      {/* PHASE 3 — HEADLINE FORMULA & SECTION OPTIMIZATION */}
+      {/* 04 — PHASE 3 */}
       <GuideSection
         id="phase-3"
+        number="04"
         title={linkedinGuideData.phase3.title}
         subtitle="Master headline formulas, skills weighting, and experience bullet architecture."
       >
-        {/* TITLE FORMULA BOX & COMPARISONS */}
+        <FormulaBox
+          title="High-Converting LinkedIn Headline Formula"
+          formula={linkedinGuideData.phase3.titleFormulaBox.formula}
+          badge="220 Chars Max (Front-load first 50)"
+        >
+          <p>
+            Recruiters see only the first 50 characters of your headline in search cards. Front-load your exact primary job title and key technologies.
+          </p>
+        </FormulaBox>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-semibold text-txt-primary">
+            Weak vs. Strong Headline Comparisons
+          </h3>
+          <LimitsTable
+            data={linkedinGuideData.phase3.titleFormulaBox.examples}
+            columns={[
+              {
+                header: 'Niche',
+                accessor: (row) => <span className="font-semibold text-txt-primary">{row.niche}</span>,
+              },
+              {
+                header: 'Weak Headline',
+                accessor: (row) => <span className="text-danger">{row.weak}</span>,
+              },
+              {
+                header: 'Strong SEO Headline',
+                accessor: (row) => <span className="text-success font-medium">{row.strong}</span>,
+              },
+              {
+                header: 'Reasoning',
+                accessor: (row) => <span className="text-txt-secondary">{row.reasoning}</span>,
+              },
+            ]}
+          />
+        </div>
+
         <div className="space-y-4">
-          <FormulaBox
-            title="High-Converting LinkedIn Headline Formula"
-            formula={linkedinGuideData.phase3.titleFormulaBox.formula}
-            badge="220 Chars Max (Front-load first 50)"
-          >
-            <p className="text-xs text-slate-300">
-              Recruiters see only the first 50 characters of your headline in search cards. Front-load your exact primary job title and key technologies!
-            </p>
-          </FormulaBox>
-
-          <div className="space-y-2">
-            <h4 className="text-xs uppercase font-mono tracking-wider text-slate-400 font-bold">
-              Weak vs Strong Headline Comparisons
-            </h4>
-            <LimitsTable
-              data={linkedinGuideData.phase3.titleFormulaBox.examples}
-              columns={[
-                {
-                  header: 'Niche',
-                  accessor: (row) => <span className="font-mono font-bold text-slate-300">{row.niche}</span>,
-                },
-                {
-                  header: 'Weak Headline ❌',
-                  accessor: (row) => <span className="text-rose-400 text-xs">{row.weak}</span>,
-                },
-                {
-                  header: 'Strong SEO Headline ✅',
-                  accessor: (row) => <span className="text-sky-400 text-xs font-semibold">{row.strong}</span>,
-                },
-                {
-                  header: 'Reasoning',
-                  accessor: (row) => <span className="text-slate-400 text-xs">{row.reasoning}</span>,
-                },
-              ]}
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold text-txt-primary">
+              Profile Section Architecture Blueprint
+            </h3>
+            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-teal-soft text-teal">
+              2026 Standards
+            </span>
           </div>
+
+          <WarningBox title="Search Card Headline Priority">
+            <p>{linkedinGuideData.phase3.descriptionSection.searchCardCallout}</p>
+          </WarningBox>
+
+          <ol className="space-y-2.5 pl-1">
+            {linkedinGuideData.phase3.descriptionSection.structureTemplate.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-3 text-sm sm:text-base">
+                <span className="font-mono text-xs font-semibold text-primary-text mt-1 shrink-0">
+                  0{idx + 1}.
+                </span>
+                <span className="text-txt-secondary">{item}</span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        {/* DESCRIPTION & SEARCH CARD CALLOUT */}
         <div className="space-y-4 pt-2">
-          <div className="bg-slate-950/70 border border-slate-800 p-5 rounded-xl space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-              <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-sky-400" />
-                Profile Section Architecture Blueprint
-              </h3>
-              <span className="text-xs font-mono text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded border border-sky-500/20 font-bold">
-                2026 Standards
-              </span>
-            </div>
-
-            <p className="text-xs text-sky-300 bg-sky-950/40 border border-sky-500/30 p-3 rounded-lg font-semibold">
-              ⚡ {linkedinGuideData.phase3.descriptionSection.searchCardCallout}
-            </p>
-
-            <div className="space-y-2 pt-1">
-              <span className="text-xs uppercase font-mono tracking-wider text-slate-400 font-bold">
-                6-Part Profile Optimization Blueprint:
-              </span>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-300">
-                {linkedinGuideData.phase3.descriptionSection.structureTemplate.map((item, idx) => (
-                  <li key={idx} className="bg-slate-900/60 p-2.5 rounded border border-slate-800 flex items-start gap-2">
-                    <span className="text-sky-400 font-bold font-mono">0{idx + 1}.</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* SKILLS, FEATURED, EXPERIENCE & RECOMMENDATIONS GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <Tag className="w-4 h-4" />
-              <span>Skills Optimization ({linkedinGuideData.phase3.skillsSection.maxSkills} Max)</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase3.skillsSection.advice}
-            </p>
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-txt-primary">
+              Skills Optimization ({linkedinGuideData.phase3.skillsSection.maxSkills} Max)
+            </h3>
+            <p>{linkedinGuideData.phase3.skillsSection.advice}</p>
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <Layers className="w-4 h-4" />
-              <span>Featured Media & Portfolio</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase3.featuredSection.strategy}
-            </p>
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-txt-primary">
+              Featured Media &amp; Portfolio
+            </h3>
+            <p>{linkedinGuideData.phase3.featuredSection.strategy}</p>
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <Briefcase className="w-4 h-4" />
-              <span>Experience Bullets (STAR Formula)</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase3.experienceSection.advice}
-            </p>
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-txt-primary">
+              Experience Bullets (STAR Formula)
+            </h3>
+            <p>{linkedinGuideData.phase3.experienceSection.advice}</p>
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-2">
-            <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
-              <UserCheck className="w-4 h-4" />
-              <span>Peer & Manager Recommendations</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {linkedinGuideData.phase3.mediaSection.advice}
-            </p>
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-txt-primary">
+              Peer &amp; Manager Recommendations
+            </h3>
+            <p>{linkedinGuideData.phase3.mediaSection.advice}</p>
           </div>
         </div>
       </GuideSection>
 
-      {/* CHECKLIST */}
-      <GuideSection
-        id="checklist"
-        title="Interactive LinkedIn Optimization Checklist"
-        subtitle="Track your progress through all phases of profile optimization."
-      >
-        <Checklist items={linkedinGuideData.checklist} />
+      {/* 05 — CHECKLIST */}
+      <GuideSection id="checklist" number="05">
+        <Checklist
+          items={linkedinGuideData.checklist}
+          storageKey="linkedin_guide_checklist"
+          title="Interactive LinkedIn Optimization Checklist"
+          subtitle="Track your progress through all phases of profile optimization."
+        />
       </GuideSection>
 
-      {/* FAQ SECTION */}
-      <GuideSection
-        id="faqs"
-        title="Frequently Asked Questions"
-        subtitle="Common questions about LinkedIn SEO algorithms, Recruiter search, and profile indexing."
-      >
-        <GuideFAQ faqs={linkedinGuideData.faqs} />
+      {/* 06 — FAQ */}
+      <GuideSection id="faqs" number="06">
+        <GuideFAQ
+          faqs={linkedinGuideData.faqs}
+          subtitle="Common questions about LinkedIn SEO algorithms, Recruiter search, and profile indexing."
+        />
       </GuideSection>
 
-      {/* CTA SECTION */}
+      {/* CTA */}
       <GuideCTA
-        headline="Audit Your Profile with AI"
-        description="Run your LinkedIn URL through our RAG Optimizer to get cohort keyword gap analysis and AI bullet rewrites instantly."
-        primaryButtonText="Run LinkedIn RAG Analyzer"
+        headline="Audit Your Profile with Evidence"
+        description="Run your LinkedIn URL through the FreelancerIQ Optimizer to inspect extracted sections, cohort keyword gaps, and copy-ready rewrites."
+        primaryButtonText="Open LinkedIn Optimizer"
         primaryButtonLink="/linkedin"
+        secondaryButtonText="Create Account / Sign In"
+        secondaryButtonLink="/login"
       />
-    </div>
+    </GuideLayout>
   );
 };

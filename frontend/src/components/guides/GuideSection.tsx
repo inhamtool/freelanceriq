@@ -2,6 +2,7 @@ import React from 'react';
 
 interface GuideSectionProps {
   id?: string;
+  number?: string;
   title?: string;
   subtitle?: string;
   children: React.ReactNode;
@@ -10,6 +11,7 @@ interface GuideSectionProps {
 
 export const GuideSection: React.FC<GuideSectionProps> = ({
   id,
+  number,
   title,
   subtitle,
   children,
@@ -18,17 +20,26 @@ export const GuideSection: React.FC<GuideSectionProps> = ({
   return (
     <section
       id={id}
-      className={`bg-slate-900/60 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl backdrop-blur-md space-y-6 scroll-mt-24 ${className}`}
+      className={`py-8 sm:py-10 space-y-6 scroll-mt-24 ${className}`}
     >
       {title && (
-        <div className="space-y-1.5 border-b border-slate-800/80 pb-4">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
+        <div className="space-y-2">
+          {number && (
+            <span className="inline-block text-xs font-mono font-semibold uppercase tracking-wider text-teal">
+              Section {number}
+            </span>
+          )}
+          <h2 className="text-balance text-2xl font-bold text-txt-primary tracking-tight leading-snug">
             {title}
           </h2>
-          {subtitle && <p className="text-sm text-slate-400">{subtitle}</p>}
+          {subtitle && (
+            <p className="text-base text-txt-secondary leading-relaxed">{subtitle}</p>
+          )}
         </div>
       )}
-      {children}
+      <div className="space-y-6 text-base text-txt-secondary leading-[1.65]">
+        {children}
+      </div>
     </section>
   );
 };

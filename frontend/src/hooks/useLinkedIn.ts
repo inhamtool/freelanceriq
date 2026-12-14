@@ -3,8 +3,8 @@ import { loadLinkedInProfile, analyzeLinkedInProfile } from '../api/linkedin';
 import type { LinkedInLoadResponse, LinkedInAnalyzeResponse } from '../api/types';
 
 export const useLoadLinkedIn = () => {
-  return useMutation<LinkedInLoadResponse, Error, { url: string; html?: string }>({
-    mutationFn: ({ url, html }) => loadLinkedInProfile(url, html),
+  return useMutation<LinkedInLoadResponse, Error, { url: string; html?: string; refresh?: boolean }>({
+    mutationFn: ({ url, html, refresh }) => loadLinkedInProfile(url, html, refresh),
   });
 };
 

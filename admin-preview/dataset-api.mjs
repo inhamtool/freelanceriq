@@ -6,7 +6,8 @@ const worker = fileURLToPath(new URL('./dataset_import.py', import.meta.url));
 const staged = new Map();
 const jobs = new Map();
 const platforms = new Set(['linkedin', 'upwork', 'fiverr']);
-const maxBody = 7 * 1024 * 1024;
+const maxBody = 36 * 1024 * 1024;
+const maxWorkerOutput = 64 * 1024 * 1024;
 let running = false;
 let validating = false;
 
@@ -20,7 +21,7 @@ function run(python, action, payload, timeout) {
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', chunk => {
       output += chunk;
-      if (output.length > maxBody) child.kill();
+      if (output.length > maxWorkerOutput) child.kill();
     });
     child.on('error', reject);
     child.on('close', code => {
@@ -75,7 +76,7 @@ export async function datasetApi(request, response, path, python) {
     if (validating) return send(409, {error: 'Another file is being validated. Try again shortly.'});
     validating = true;
     try {
-      const {records, ...summary} = await run(python, 'stage', {platform, filename, data}, 25000);
+      const {records, ...summary} = await run(python, 'stage', {platform, filename, data}, 60000);
       if (summary.error) return send(422, {error: summary.error});
       const ready = records.length > 0 && summary.errors.length === 0;
       const id = ready ? randomUUID() : null;
@@ -102,7 +103,7 @@ export async function datasetApi(request, response, path, python) {
     if (jobs.size >= 20) jobs.delete(jobs.keys().next().value);
     jobs.set(id, job);
     running = true;
-    run(python, 'import', {platform: entry.platform, records: entry.records}, 55 * 60 * 1000)
+    run(python, 'import', {platform: entry.platform, records: entry.records}, 18 * 60 * 60 * 1000)
       .then(result => {
         if (result.error) Object.assign(job, {status: 'failed', error: result.error});
         else {

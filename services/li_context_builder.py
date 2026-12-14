@@ -9,6 +9,7 @@ from typing import Dict, Any, List
 from database.connection import connection_manager
 from utils.helper import setup_logger
 from config import config
+from services.linkedin_dataset import find_examples
 
 logger = setup_logger(__name__, config.log_level)
 
@@ -17,7 +18,7 @@ class LinkedInContextBuilder:
     """Context builder for LinkedIn profile RAG analysis."""
 
     def get_benchmarks(self) -> Dict[str, Any]:
-        """Fetch stored cohort benchmarks from database with fallback defaults."""
+        """Fetch stored cohort benchmarks from database when available."""
         sql = "SELECT benchmark_type, skill, frequency, pct_of_cohort, metrics_json FROM linkedin_benchmarks;"
         top_skills = []
         aggregates = {}
@@ -32,7 +33,7 @@ class LinkedInContextBuilder:
                             top_skills.append({
                                 "skill": r["skill"],
                                 "frequency": r["frequency"],
-                                "pct_of_cohort": float(r["pct_of_cohort"]) if r["pct_of_cohort"] is not None else 0.0
+                                "pct_of_cohort": float(r["pct_of_cohort"]) if r["pct_of_cohort"] is not None else None
                             })
                         elif r["benchmark_type"] == "aggregate":
                             m_json = r.get("metrics_json")
@@ -42,32 +43,8 @@ class LinkedInContextBuilder:
                                 except Exception:
                                     m_json = {}
                             aggregates = m_json or {}
-        except Exception as e:
-            logger.warning(f"Could not load benchmarks from DB (using industry defaults): {e}")
-
-        # Fallback default benchmarks if DB dataset is not yet loaded
-        if not top_skills:
-            top_skills = [
-                {"skill": "Strategic Leadership", "frequency": 45, "pct_of_cohort": 85.0},
-                {"skill": "Project Management", "frequency": 42, "pct_of_cohort": 80.0},
-                {"skill": "Cross-Functional Collaboration", "frequency": 38, "pct_of_cohort": 75.0},
-                {"skill": "Data Analysis & Metrics", "frequency": 35, "pct_of_cohort": 70.0},
-                {"skill": "Process Optimization", "frequency": 32, "pct_of_cohort": 65.0},
-                {"skill": "Agile & Scrum", "frequency": 30, "pct_of_cohort": 60.0},
-                {"skill": "Stakeholder Management", "frequency": 28, "pct_of_cohort": 55.0},
-                {"skill": "Problem Solving", "frequency": 26, "pct_of_cohort": 52.0},
-                {"skill": "Team Building & Coaching", "frequency": 25, "pct_of_cohort": 50.0},
-                {"skill": "Business Strategy", "frequency": 24, "pct_of_cohort": 48.0}
-            ]
-
-        if not aggregates:
-            aggregates = {
-                "avg_experience_count": 4.5,
-                "avg_skills_count": 18,
-                "avg_followers": 1250,
-                "avg_connections": 500,
-                "top_headline_keywords": ["Leader", "Manager", "Senior", "Specialist", "Engineer", "Strategist", "Consultant"]
-            }
+        except Exception as exc:
+            logger.warning("LinkedIn cohort statistics unavailable: %s", type(exc).__name__)
 
         return {
             "top_skills": top_skills[:20],
@@ -136,18 +113,33 @@ class LinkedInContextBuilder:
 
         # Load benchmarks
         benchmarks = self.get_benchmarks()
+        try:
+            examples = find_examples(target_profile)
+        except Exception as exc:
+            logger.warning("Synthetic examples unavailable: %s", type(exc).__name__)
+            examples = []
 
-        profile_json_str = json.dumps(compressed_target, indent=2)
-        similar_json_str = json.dumps(compressed_similar, indent=2)
-        benchmark_json_str = json.dumps(benchmarks, indent=2)
+        # Keep the target intact, then fit whole, anonymized reference excerpts into the budget.
+        def compact(data):
+            return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
-        raw_context_text = f"[TARGET PROFILE DATA]\n{profile_json_str}\n\n[COMPETITOR/MARKET COHORT PROFILES]\n{similar_json_str}\n\n[COHORT BENCHMARKS & TOP SKILLS]\n{benchmark_json_str}"
+        raw_context_text = f"[TARGET PROFILE DATA]\n{compact(compressed_target)}\n\n[COHORT BENCHMARKS & TOP SKILLS]\n{compact(benchmarks)}"
+        excerpts = []
+        for peer in compressed_similar:
+            excerpt = {"headline": peer["headline"], "summary": peer["summary"][:240], "skills": peer["skills"][:10]}
+            if len(raw_context_text) + len(compact(excerpts + [excerpt])) + 60 > 10000:
+                break
+            excerpts.append(excerpt)
+        raw_context_text += "\n\n[COHORT PROFILES]\n" + compact(excerpts)
 
-        # Ensure context stays under 10,000 chars if similar profiles list is large
-        if len(raw_context_text) > 10000:
-            truncated_similar = compressed_similar[:5]
-            similar_json_str = json.dumps(truncated_similar, indent=2)
-            raw_context_text = f"[TARGET PROFILE DATA]\n{profile_json_str}\n\n[COMPETITOR/MARKET COHORT PROFILES]\n{similar_json_str}\n\n[COHORT BENCHMARKS & TOP SKILLS]\n{benchmark_json_str}"
+        if examples:
+            example_text = json.dumps(examples, ensure_ascii=False)
+            # Keep the existing context budget; omit examples that do not fit whole.
+            while examples and len(raw_context_text) + len(example_text) + 200 > 10000:
+                examples.pop()
+                example_text = json.dumps(examples, ensure_ascii=False)
+            if examples:
+                raw_context_text += "\n\n[SYNTHETIC WRITING EXAMPLES — NOT REAL MEMBERS OR MARKET BENCHMARKS]\n" + example_text
 
         logger.info(f"Built LinkedIn context. Char count: {len(raw_context_text)}, Similar profiles count: {len(similar_profiles)}")
 
@@ -155,6 +147,7 @@ class LinkedInContextBuilder:
             "target": compressed_target,
             "similar_profiles": compressed_similar,
             "benchmarks": benchmarks,
+            "synthetic_examples": examples,
             "context_text": raw_context_text,
             "char_count": len(raw_context_text)
         }

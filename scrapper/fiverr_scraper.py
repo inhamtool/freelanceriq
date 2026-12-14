@@ -1048,7 +1048,7 @@ def scrape_fiverr_gig(url: str, html: str | None = None) -> dict:
         raise ValueError("Invalid Fiverr gig URL. Use a gig URL like https://www.fiverr.com/username/gig-slug.")
 
     if html is None:
-        html_text = fetch_page(url, platform='fiverr').text
+        html_text = fetch_page(url, retries=1, platform='fiverr').text
     else:
         if not isinstance(html, str) or not html.strip() or len(html.encode("utf-8")) > 5 * 1024 * 1024:
             raise ValueError("Provide a non-empty Fiverr gig HTML file of at most 5 MB.")

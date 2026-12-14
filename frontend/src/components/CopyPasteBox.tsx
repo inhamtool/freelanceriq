@@ -12,57 +12,59 @@ export const CopyPasteBox: React.FC<CopyPasteBoxProps> = ({ title, content, subt
 
   const handleCopy = () => {
     if (!content) return;
-    navigator.clipboard.writeText(content);
+    navigator.clipboard.writeText(content).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="bg-slate-900/80 border border-slate-700/60 rounded-xl overflow-hidden shadow-lg space-y-0">
+    <div className="border border-app-border rounded-xl overflow-hidden bg-surface-1">
       {(title || subtitle) && (
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-800/80 border-b border-slate-700/60">
-          <div>
-            {title && <h4 className="font-semibold text-slate-100 text-sm">{title}</h4>}
-            {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 bg-surface-2 border-b border-subtle-border">
+          <div className="min-w-0">
+            {title && <h4 className="font-semibold text-txt-primary text-sm">{title}</h4>}
+            {subtitle && <p className="text-xs text-txt-secondary">{subtitle}</p>}
           </div>
           <button
+            type="button"
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 rounded-lg text-xs font-medium transition-all cursor-pointer"
+            className="iq-btn shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-primary-soft hover:bg-primary hover:text-white border border-primary/20 text-primary-text rounded-lg text-xs font-semibold cursor-pointer"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5" />
                 <span>Copied!</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-emerald-400" />
+                <Copy className="w-3.5 h-3.5" />
                 <span>Copy</span>
               </>
             )}
           </button>
         </div>
       )}
-      <div className="p-4 relative bg-slate-950/60 font-mono text-xs md:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed max-h-80 overflow-y-auto">
+      <div className="p-4 relative bg-app-bg font-mono text-xs md:text-sm text-txt-primary whitespace-pre-wrap leading-relaxed max-h-80 overflow-y-auto">
         {!title && !subtitle && (
           <button
+            type="button"
             onClick={handleCopy}
-            className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 rounded-lg text-xs font-medium transition-all cursor-pointer z-10"
+            className="iq-btn absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-primary-soft hover:bg-primary hover:text-white border border-primary/20 text-primary-text rounded-lg text-xs font-semibold cursor-pointer z-10"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5" />
                 <span>Copied!</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-emerald-400" />
+                <Copy className="w-3.5 h-3.5" />
                 <span>Copy</span>
               </>
             )}
           </button>
         )}
-        {content || <span className="text-slate-500 font-sans italic">N/A</span>}
+        {content || <span className="text-txt-tertiary font-sans italic">N/A</span>}
       </div>
     </div>
   );

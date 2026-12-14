@@ -14,7 +14,7 @@ rows but never resets `status` back to 'pending' for rows already worked
 on by the orchestrator.
 
 ENV VARS:
-    DATABASE_URL   e.g. set in your local environment
+    DATABASE_URL   e.g. postgresql://user:pass@localhost:5432/fiverriq
 
 USAGE:
     python load_harvested_gigs.py --files harvest_1.jsonl harvest_2.jsonl

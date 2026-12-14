@@ -20,8 +20,25 @@ async function snapshotLinkedIn(tabId,url,openTabRead){
   const target={tabId};
   const [{result:capture}]=await chrome.scripting.executeScript({target,func:captureDocument,args:[url,true]});
   if(!capture?.ready)return capture||{ready:false};
-  const [{result}]=await chrome.scripting.executeScript({target,func:prepareProfile,args:[url,true,true]});
+  const [{result}]=await chrome.scripting.executeScript({target,func:prepareProfile,args:[url,openTabRead,!openTabRead]});
   const sections=result?.sections||{};
+  // Expand and scroll only a temporary copy, never a profile the user is reading.
+  if(openTabRead && result?.needsExpansion){
+    let copy;
+    try{
+      copy=await chrome.tabs.create({url,active:false});
+      const deadline=Date.now()+8000;
+      while(Date.now()<deadline){
+        await new Promise(resolve=>setTimeout(resolve,350));
+        const tab=await chrome.tabs.get(copy.id);
+        if(tab.pendingUrl || tab.status!=='complete')continue;
+        const [extra]=await chrome.scripting.executeScript({target:{tabId:copy.id},func:prepareProfile,args:[url,false,true]});
+        Object.assign(sections,extra?.result?.sections);
+        break;
+      }
+    }catch{ /* Preserve the open tab's capture when the optional copy fails. */ }
+    finally{if(copy)await chrome.tabs.remove(copy.id).catch(()=>{});}
+  }
   const append=(id,value)=>{
     const json=JSON.stringify(value).replaceAll('<','\\u003c');
     capture.html=capture.html.replace('</head>',()=>'<script id="'+id+'" type="application/json">'+json+'</script></head>');
@@ -31,6 +48,7 @@ async function snapshotLinkedIn(tabId,url,openTabRead){
   const fields=[];
   if(!sections.Skills || links?.skills)fields.push('skills');
   if(!sections.Experience || links?.experience)fields.push('experience');
+  if(!sections.Education || links?.education)fields.push('education');
   const details=await Promise.all(fields.map(field=>snapshotLinkedInDetail(url,links,field)));
   const detailSections=Object.assign({},...details.map(item=>item.sections));
   const detailPages=Object.assign({},...details.map(item=>item.diagnostics));
@@ -52,7 +70,7 @@ async function snapshotLinkedInDetail(url,links,field){
     }
     const tab=await chrome.tabs.create({active:false});
     tabId=tab.id;
-    return await collectLinkedInDetails(tabId,url,links,{fields:[field],scroll:false,foreground:field==='skills',timeout:9000});
+    return await collectLinkedInDetails(tabId,url,links,{fields:[field],scroll:false,foreground:false,timeout:9000});
   }catch{
     return {sections:{},diagnostics:{[field]:'unavailable'}};
   }finally{
@@ -86,7 +104,7 @@ async function poll(fiverrWindowId){
     try{
       const target=new URL(job.url);
       if(target.origin==='https://www.fiverr.com' && Number.isInteger(fiverrWindowId)){
-        const tab=await chrome.tabs.create({url:target.href,windowId:fiverrWindowId,active:true});
+        const tab=await chrome.tabs.create({url:target.href,windowId:fiverrWindowId,active:false});
         tabId=tab.id;
         const deadline=Date.now()+16000;
         while(Date.now()<deadline){
@@ -117,7 +135,7 @@ async function poll(fiverrWindowId){
           if(capture?.ready){({html,url}=capture);break;}
         }
         if(!html){
-          const tab=await chrome.tabs.create({url:job.url,active:true});
+          const tab=await chrome.tabs.create({url:job.url,active:false});
           tabId=tab.id;
           const deadline=Date.now()+15000;
           while(Date.now()<deadline){
@@ -170,7 +188,13 @@ async function poll(fiverrWindowId){
   }catch(error){return {error:error.message};}
   finally{if(tabId!==undefined)await chrome.tabs.remove(tabId).catch(()=>{});working=false;}
 }
-chrome.alarms.create('profile-vault',{periodInMinutes:0.5});
+async function resume(){
+  if(!await chrome.alarms.get('profile-vault')){
+    await chrome.alarms.create('profile-vault',{periodInMinutes:0.5});
+  }
+  await poll();
+}
+chrome.runtime.onStartup.addListener(resume);
 chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name==='profile-vault')poll();});
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{if(message.type==='poll'){
   const source=sender.url?new URL(sender.url):null;
@@ -180,9 +204,9 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{if(message.type===
   poll(windowId).then(reply);return true;
 }});
 chrome.runtime.onInstalled.addListener(async()=>{
-  const tabs=await chrome.tabs.query({url:['http://127.0.0.1:5173/*','http://localhost:5173/*']});
+  const tabs=await chrome.tabs.query({url:['http://127.0.0.1:5173/*','http://localhost:5173/*','http://127.0.0.1:3000/*','http://localhost:3000/*']});
   await Promise.allSettled(tabs.filter(tab=>Number.isInteger(tab.id)).map(tab=>
     chrome.scripting.executeScript({target:{tabId:tab.id},files:['bridge.js']})
   ));
-  await poll();
+  await resume();
 });

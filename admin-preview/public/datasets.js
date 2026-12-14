@@ -18,7 +18,7 @@ function encodedFile(file) {
 async function json(path, payload) {
   const response = await fetch(`/dashbord/api/${path}`, {
     ...(payload && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)}),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(70000),
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'The request failed.');
@@ -68,7 +68,7 @@ export function initializeDatasets(addEvent) {
     feedback.className = 'feedback';
     feedback.textContent = 'Validating dataset…';
     try {
-      if (file.size > 5 * 1024 * 1024) throw new Error('Choose a file no larger than 5 MB.');
+      if (file.size > 25 * 1024 * 1024) throw new Error('Choose a file no larger than 25 MB.');
       const result = await json('datasets/stage', {filename: file.name, platform: platform.value, data: await encodedFile(file)});
       stagedId = result.id;
       $('dataset-summary').textContent = `${result.destination} · ${result.valid} valid unique records · ${result.duplicates} duplicates in file`;
@@ -89,7 +89,7 @@ export function initializeDatasets(addEvent) {
 
   commit.addEventListener('click', async () => {
     if (!stagedId || jobRunning) return;
-    if (!confirm('Generate vectors and save these records to the selected benchmark dataset?')) return;
+    if (!confirm('Send the new records to the configured embedding provider and save them in PostgreSQL? Provider charges may apply.')) return;
     jobRunning = true;
     commit.disabled = true;
     const controls = [...form.querySelectorAll('select,input,button')];

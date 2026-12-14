@@ -15,24 +15,24 @@ export const FormulaBox: React.FC<FormulaBoxProps> = ({
   children,
 }) => {
   return (
-    <div className="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-xl p-5 shadow-lg space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
-          <Sparkles className="w-4 h-4" />
+    <div className="rounded-xl border border-app-border border-l-4 border-l-primary bg-surface-1 p-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-2 text-primary-text font-semibold text-sm">
+          <Sparkles className="w-4 h-4 shrink-0" />
           <span>{title}</span>
         </div>
         {badge && (
-          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">
+          <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-text font-semibold">
             {badge}
           </span>
         )}
       </div>
 
-      <div className="p-3.5 rounded-lg bg-slate-950/80 border border-emerald-500/20 font-mono text-xs md:text-sm text-emerald-300 tracking-wide select-all">
+      <div className="p-3.5 rounded-lg bg-surface-2 border border-subtle-border font-mono text-sm text-txt-primary tracking-tight select-all break-words">
         {formula}
       </div>
 
-      {children}
+      {children && <div className="text-sm text-txt-secondary leading-6">{children}</div>}
     </div>
   );
 };

@@ -5,13 +5,14 @@ Provides synchronous and asynchronous Gemini model interactions with retries and
 import asyncio
 import json
 import logging
-import time
+from time import monotonic
+import httpx
 from typing import Any, Dict, List, Optional
 
 # pyrefly: ignore [missing-import]
 from google import genai
 from google.genai import types
-from google.genai.errors import APIError, ServerError
+from google.genai.errors import APIError
 
 from config import config
 
@@ -35,10 +36,7 @@ class LLMService:
             raise ValueError("GEMINI_API_KEY is required for LLMService.")
 
         self.model_name = config.llm_model or "gemini-3.6-flash"
-
-    def _get_client(self) -> genai.Client:
-        """Instantiates a fresh GenAI client to ensure async loop transport safety."""
-        return genai.Client(api_key=self.api_key)
+        self._preferred = (self.model_name, 0.0)
 
     def _build_config(self, system_prompt: str) -> types.GenerateContentConfig:
         """Constructs GenerateContentConfig for JSON response enforcement."""
@@ -56,81 +54,20 @@ class LLMService:
         for m in self.FALLBACK_MODELS:
             if m not in chain:
                 chain.append(m)
+        preferred, until = self._preferred
+        if until > monotonic() and preferred in chain:
+            chain.remove(preferred)
+            chain.insert(0, preferred)
         return chain
 
     def generate_recommendations(self, system_prompt: str, user_prompt: str) -> Dict[str, Any]:
-        """
-        Synchronously calls Gemini with system and user prompts, retrying on 503 and falling back models.
-        """
-        gen_config = self._build_config(system_prompt)
-        candidate_models = self._get_model_chain()
-
-        last_error = None
-        for model in candidate_models:
-            logger.info(f"LLMService Sync: Attempting generation with model '{model}'...")
-            for attempt in range(3):
-                try:
-                    client = self._get_client()
-                    response = client.models.generate_content(
-                        model=model,
-                        contents=user_prompt,
-                        config=gen_config,
-                    )
-                    return self._parse_and_validate(response.text)
-                except Exception as e:
-                    last_error = e
-                    error_str = str(e)
-                    is_503 = "503" in error_str or "UNAVAILABLE" in error_str
-                    logger.warning(
-                        f"Sync Gemini attempt {attempt + 1}/3 failed for model '{model}': {e}"
-                    )
-                    if attempt < 2 and is_503:
-                        sleep_time = 2 * (attempt + 1)
-                        time.sleep(sleep_time)
-                    else:
-                        break  # Try next candidate model if available
-
-        logger.error(f"Sync Gemini generation failed for all candidate models. Last error: {last_error}", exc_info=True)
-        raise RuntimeError(f"LLM inference error: {last_error}")
+        return self.generate_bounded_review(system_prompt, user_prompt, required_fields=("score_breakdown",))
 
     async def generate_recommendations_async(self, system_prompt: str, user_prompt: str) -> Dict[str, Any]:
-        """
-        Asynchronously calls Gemini with retries on 503 and model fallbacks.
-        Instantiates a fresh client inside the loop for loop-safety.
-        """
-        gen_config = self._build_config(system_prompt)
-        candidate_models = self._get_model_chain()
-
-        last_error = None
-        for model in candidate_models:
-            logger.info(f"LLMService Async: Attempting generation with model '{model}'...")
-            for attempt in range(3):
-                try:
-                    client = self._get_client()
-                    response = await client.aio.models.generate_content(
-                        model=model,
-                        contents=user_prompt,
-                        config=gen_config,
-                    )
-                    return self._parse_and_validate(response.text)
-                except Exception as e:
-                    last_error = e
-                    error_str = str(e)
-                    is_503 = "503" in error_str or "UNAVAILABLE" in error_str
-                    logger.warning(
-                        f"Async Gemini attempt {attempt + 1}/3 failed for model '{model}': {e}"
-                    )
-                    if attempt < 2 and is_503:
-                        sleep_time = 2 * (attempt + 1)
-                        await asyncio.sleep(sleep_time)
-                    else:
-                        break  # Try next candidate model if available
-
-        logger.error(f"Async Gemini generation failed for all candidate models. Last error: {last_error}", exc_info=True)
-        raise RuntimeError(f"LLM inference error: {last_error}")
+        return await self._generate_bounded_review(system_prompt, user_prompt, ("score_breakdown",), 8192)
 
     def generate_upwork_review(self, system_prompt: str, user_prompt: str) -> Dict[str, Any]:
-        return self.generate_bounded_review(system_prompt, user_prompt, required_fields=("criteria",), max_output_tokens=3072)
+        return self.generate_bounded_review(system_prompt, user_prompt, required_fields=("criteria",), max_output_tokens=5120)
 
     def generate_bounded_review(self, system_prompt, user_prompt, *, required_fields, max_output_tokens=8192):
         return asyncio.run(self._generate_bounded_review(system_prompt, user_prompt, required_fields, max_output_tokens))
@@ -138,25 +75,33 @@ class LLMService:
     async def _generate_bounded_review(self, system_prompt, user_prompt, required_fields, max_output_tokens) -> Dict[str, Any]:
         config = self._build_config(system_prompt)
         config.max_output_tokens = max_output_tokens
-        async with asyncio.timeout(45):
-            async with genai.Client(
-                api_key=self.api_key,
-                http_options=types.HttpOptions(
-                    timeout=14000, retry_options=types.HttpRetryOptions(attempts=1),
-                ),
-            ).aio as client:
-                for model in self._get_model_chain()[:4]:
-                    try:
-                        async with asyncio.timeout(14):
+        # Give structured reports enough time to complete, within the analyzer HTTP deadline.
+        async with asyncio.timeout(72):
+            chain = self._get_model_chain()
+            for model, seconds in zip(chain, (32, 25, 15, 12)):
+                try:
+                    # A cancelled or broken transport must never be reused by another attempt.
+                    async with asyncio.timeout(seconds):
+                        async with genai.Client(
+                            api_key=self.api_key,
+                            http_options=types.HttpOptions(
+                                timeout=seconds * 1000, retry_options=types.HttpRetryOptions(attempts=1),
+                            ),
+                        ).aio as client:
                             response = await client.models.generate_content(
                                 model=model, contents=user_prompt, config=config,
                             )
-                        review = self._parse_and_validate(response.text)
-                        if not all(isinstance(review.get(field), dict) and review[field] for field in required_fields):
-                            raise ValueError("Missing required review fields.")
-                        return review
-                    except (APIError, TimeoutError, ValueError) as exc:
-                        logger.warning("Review model %s failed: %s", model, type(exc).__name__)
+                    review = self._parse_and_validate(response.text)
+                    if not all(isinstance(review.get(field), dict) and review[field] for field in required_fields):
+                        raise ValueError("Missing required review fields.")
+                    # Avoid repeating a known slow chain during a run of analyses.
+                    if model != chain[0]:
+                        self._preferred = (model, monotonic() + 600)
+                    return review
+                except (APIError, TimeoutError, httpx.TransportError, OSError, ValueError) as exc:
+                    logger.warning("Review model %s failed: %s", model, type(exc).__name__)
+                    if getattr(exc, "code", None) in (401, 403):
+                        break
         raise RuntimeError("AI review is temporarily unavailable.")
 
     def _parse_and_validate(self, raw_text: str) -> Dict[str, Any]:
@@ -174,6 +119,8 @@ class LLMService:
         raw = raw.strip()
 
         result = json.loads(raw)
+        if not isinstance(result, dict):
+            raise ValueError("The review must be a JSON object.")
         self._validate_response(result)
         return result
 

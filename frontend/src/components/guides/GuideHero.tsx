@@ -17,31 +17,31 @@ export const GuideHero: React.FC<GuideHeroProps> = ({
   updatedDate,
 }) => {
   return (
-    <section className="text-center space-y-6 max-w-4xl mx-auto pt-4 pb-8">
-      <div className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4" />
-          {policyNote}
+    <header className="space-y-5 pb-8 border-b border-app-border">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-txt-tertiary">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-teal">
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          <span>{policyNote}</span>
         </span>
-        <span className="text-emerald-500/40">•</span>
-        <span className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5" />
-          {updatedDate}
+        <span aria-hidden="true" className="text-app-border">•</span>
+        <span className="inline-flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5 shrink-0" />
+          <span>{updatedDate}</span>
         </span>
-        <span className="text-emerald-500/40">•</span>
-        <span className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5" />
-          {readTimeMinutes} min read
+        <span aria-hidden="true" className="text-app-border">•</span>
+        <span className="inline-flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 shrink-0" />
+          <span>{readTimeMinutes} min read</span>
         </span>
       </div>
 
-      <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+      <h1 className="text-balance text-[28px] sm:text-[36px] lg:text-[40px] font-bold text-txt-primary tracking-[-0.02em] leading-[1.15]">
         {title}
       </h1>
 
-      <p className="text-base md:text-lg text-slate-300 leading-relaxed max-w-3xl mx-auto">
+      <p className="text-base sm:text-lg text-txt-secondary leading-[1.65]">
         {subtitle}
       </p>
-    </section>
+    </header>
   );
 };

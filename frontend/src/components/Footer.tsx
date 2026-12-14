@@ -1,82 +1,116 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
   const location = useLocation();
 
-  // Hide footer on auth split-screen pages (/login and /signup)
   if (location.pathname === '/login' || location.pathname === '/signup') {
     return null;
   }
 
   return (
-    <footer className="border-t border-app-border bg-surface-1/50 backdrop-blur-md mt-auto py-12 px-4 md:px-8 text-txt-secondary text-sm">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-        <div className="md:col-span-2 space-y-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-bold">
-              <Zap className="w-4 h-4 fill-white" />
-            </div>
-            <span className="font-extrabold text-txt-primary text-base tracking-tight">
-              LinkedIn RAG Analyzer
-            </span>
+    <footer className="border-t border-app-border bg-surface-1 mt-auto">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10">
+          <div className="lg:col-span-2 space-y-3">
+            <NavLink to="/" aria-label="FreelancerIQ Home" className="inline-block">
+              <BrandLogo />
+            </NavLink>
+            <p className="text-sm text-txt-secondary max-w-sm leading-6">
+              Evidence-first profile and gig optimization for LinkedIn, Fiverr, and Upwork. Review extracted signals before you rewrite.
+            </p>
           </div>
-          <p className="text-txt-tertiary text-xs max-w-sm leading-relaxed">
-            AI-powered career match optimization engine using Retrieval-Augmented Generation to evaluate job descriptions, skill gaps, and candidate profiles.
-          </p>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-txt-tertiary">
+              Analyzers
+            </h4>
+            <ul className="space-y-2 text-sm">
+              <li><NavLink to="/architecture" className="text-txt-secondary hover:text-primary-text transition-colors">Inside the Intelligence Engine</NavLink></li>
+              <li>
+                <NavLink to="/linkedin" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  LinkedIn Profile Optimizer
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/fiverr" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  Fiverr Gig Analyzer
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/upwork" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  Upwork Profile Analyzer
+                </NavLink>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-txt-tertiary">
+              Guides
+            </h4>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <NavLink
+                  to="/guides/fiverr-account-setup"
+                  className="text-txt-secondary hover:text-primary-text transition-colors"
+                >
+                  Fiverr Account Setup
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/guides/linkedin-profile-setup"
+                  className="text-txt-secondary hover:text-primary-text transition-colors"
+                >
+                  LinkedIn Profile Setup
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/guides/upwork-profile-setup"
+                  className="text-txt-secondary hover:text-primary-text transition-colors"
+                >
+                  Upwork Profile Setup
+                </NavLink>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-txt-tertiary">
+              Company
+            </h4>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <NavLink to="/about" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  About
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/contact" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  Contact
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/privacy" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  Privacy Policy
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/terms" className="text-txt-secondary hover:text-primary-text transition-colors">
+                  Terms of Service
+                </NavLink>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-txt-primary">Product</h4>
-          <ul className="space-y-1.5 text-xs">
-            <li>
-              <NavLink to="/" className="hover:text-accent transition-colors">
-                Dashboard
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/fiverr" className="hover:text-accent transition-colors">
-                Analysis & Match
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/history" className="hover:text-accent transition-colors">
-                History
-              </NavLink>
-            </li>
-          </ul>
+        <div className="pt-6 border-t border-subtle-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-txt-tertiary">
+          <p>© 2026 FreelancerIQ. All rights reserved.</p>
+          <p>Platform-specific rubrics · Transparent evidence provenance</p>
         </div>
-
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-txt-primary">Resources</h4>
-          <ul className="space-y-1.5 text-xs">
-            <li>
-              <NavLink to="/about" className="hover:text-accent transition-colors">
-                About RAG Engine
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/contact" className="hover:text-accent transition-colors">
-                Contact & Feedback
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/privacy" className="hover:text-accent transition-colors">
-                Privacy Policy
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/terms" className="hover:text-accent transition-colors">
-                Terms of Service
-              </NavLink>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto pt-6 border-t border-app-border text-center text-xs text-txt-tertiary">
-        <p>© 2026 LinkedIn RAG Analyzer • All rights reserved</p>
       </div>
     </footer>
   );

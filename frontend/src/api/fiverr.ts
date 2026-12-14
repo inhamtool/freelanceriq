@@ -1,21 +1,15 @@
 import { apiClient } from './client';
+import { withConnector } from './connector';
 import type { FiverrLoadResponse, FiverrAnalyzeResponse } from './types';
 
-async function withFiverrConnector<T>(request: () => Promise<T>): Promise<T> {
-  const timer = window.setInterval(() => window.dispatchEvent(new Event('profile-vault-poll')), 750);
-  try {
-    return await request();
-  } finally {
-    window.clearInterval(timer);
-  }
-}
-
 export const loadGig = async (url: string, html?: string): Promise<FiverrLoadResponse> => {
-  const response = await withFiverrConnector(() => apiClient.post<FiverrLoadResponse>('/api/load-gig', { url, ...(html !== undefined ? { html } : {}) }));
+  const load = () => apiClient.post<FiverrLoadResponse>('/api/load-gig', { url, html });
+  const response = await (html !== undefined ? load() : withConnector(load));
   return response.data;
 };
 
-export const analyzeGig = async (url: string, html?: string): Promise<FiverrAnalyzeResponse> => {
-  const response = await withFiverrConnector(() => apiClient.post<FiverrAnalyzeResponse>('/api/analyze', { url, ...(html !== undefined ? { html } : {}) }));
+export const analyzeGig = async (url: string, html?: string, captureId?: string): Promise<FiverrAnalyzeResponse> => {
+  const analyze = () => apiClient.post<FiverrAnalyzeResponse>('/api/analyze', { url, capture_id: captureId, ...(html !== undefined ? { html } : {}) });
+  const response = await (captureId || html ? analyze() : withConnector(analyze));
   return response.data;
 };

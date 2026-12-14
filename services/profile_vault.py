@@ -25,14 +25,16 @@ class ProfileVaultClient:
         except (requests.RequestException, ValueError) as exc:
             raise ProfileVaultError("The saved capture is unavailable. Load the LinkedIn profile again.") from exc
 
-    def extract(self, profile_url: str, html: Optional[str] = None) -> Dict[str, Any]:
+    def extract(self, profile_url: str, html: Optional[str] = None, *, reuse: bool = False) -> Dict[str, Any]:
         """Extract a LinkedIn or Upwork profile through Profile Vault."""
         try:
             response = requests.post(
                 f"{self.base_url}/api/extract",
-                json={"url": profile_url, **({"html": html} if html else {})},
-                timeout=120,
+                json={"url": profile_url, "reuse": reuse, **({"html": html} if html else {})},
+                timeout=(3, 150),
             )
+        except requests.ReadTimeout as exc:
+            raise ProfileVaultError("Profile capture took too long. Check the profile tab and retry.") from exc
         except requests.RequestException as exc:
             raise ProfileVaultError(
                 f"Profile Vault is unavailable at {self.base_url}. "
@@ -46,6 +48,8 @@ class ProfileVaultClient:
                 f"Profile Vault returned invalid JSON (HTTP {response.status_code})."
             ) from exc
 
+        if not isinstance(payload, dict):
+            raise ProfileVaultError("Profile Vault returned an invalid capture.")
         if not response.ok:
             raise ProfileVaultError(
                 payload.get("error")

@@ -1,62 +1,67 @@
 import React from 'react';
 import type { Recommendation } from '../api/types';
-import { IMPACT_COLORS } from '../utils/constants';
 import { ArrowRight } from 'lucide-react';
 
 interface RecommendationsTableProps {
   recommendations?: Recommendation[] | null;
 }
 
+const IMPACT_BADGE: Record<string, string> = {
+  High: 'bg-danger-soft text-danger border-danger-border',
+  Medium: 'bg-warning-soft text-warning border-warning-border',
+  Low: 'bg-success-soft text-success border-success-border',
+};
+
 export const RecommendationsTable: React.FC<RecommendationsTableProps> = ({ recommendations }) => {
   if (!recommendations || recommendations.length === 0) {
-    return <p className="text-xs text-slate-500 italic p-4">No prioritized recommendations available.</p>;
+    return <p className="text-sm text-txt-tertiary italic p-4">No prioritized recommendations available.</p>;
   }
 
   return (
-    <div className="overflow-x-auto border border-slate-800 rounded-xl bg-slate-900/60 backdrop-blur-sm">
-      <table className="w-full text-left text-xs md:text-sm text-slate-300">
-        <thead className="bg-slate-800/80 text-slate-400 font-semibold uppercase tracking-wider text-[11px] border-b border-slate-700/60">
+    <div className="overflow-x-auto border border-app-border rounded-xl bg-surface-1">
+      <table className="w-full min-w-[600px] text-left text-xs md:text-sm text-txt-secondary">
+        <thead className="bg-surface-2 text-txt-primary font-semibold uppercase tracking-wider text-[11px] border-b border-app-border">
           <tr>
-            <th className="py-3 px-4 w-12 text-center">Rank</th>
-            <th className="py-3 px-4">Action</th>
-            <th className="py-3 px-4">Current → Target</th>
-            <th className="py-3 px-4 w-24">Impact</th>
-            <th className="py-3 px-4">Justification</th>
+            <th scope="col" className="py-3 px-4 w-12 text-center">Rank</th>
+            <th scope="col" className="py-3 px-4">Action</th>
+            <th scope="col" className="py-3 px-4">Current → Target</th>
+            <th scope="col" className="py-3 px-4 w-24">Impact</th>
+            <th scope="col" className="py-3 px-4">Justification</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-subtle-border">
           {recommendations.map((rec, idx) => {
-            const impactStyle = IMPACT_COLORS[rec.impact || 'Medium'] || IMPACT_COLORS.Medium;
+            const impactStyle = IMPACT_BADGE[rec.impact || 'Medium'] || IMPACT_BADGE.Medium;
 
             return (
-              <tr key={idx} className="hover:bg-slate-800/40 transition-colors">
-                <td className="py-3 px-4 font-bold text-center text-slate-200">
-                  <span className="w-6 h-6 rounded-full bg-slate-800 inline-flex items-center justify-center border border-slate-700 text-xs">
+              <tr key={idx} className="hover:bg-surface-2/60 transition-colors">
+                <td className="py-3 px-4 font-bold text-center text-txt-primary">
+                  <span className="w-6 h-6 rounded-full bg-surface-2 inline-flex items-center justify-center border border-app-border text-xs tabular-nums">
                     {rec.rank || idx + 1}
                   </span>
                 </td>
-                <td className="py-3 px-4 font-semibold text-slate-100">{rec.action || 'N/A'}</td>
+                <td className="py-3 px-4 font-semibold text-txt-primary">{rec.action || 'N/A'}</td>
                 <td className="py-3 px-4 text-xs">
                   {rec.current || rec.target ? (
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="line-through text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
+                      <span className="line-through text-txt-tertiary bg-surface-2 px-2 py-0.5 rounded border border-subtle-border">
                         {rec.current || 'N/A'}
                       </span>
-                      <ArrowRight className="w-3 h-3 text-emerald-400 shrink-0" />
-                      <span className="text-emerald-300 font-medium bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">
+                      <ArrowRight className="w-3 h-3 text-teal shrink-0" />
+                      <span className="text-teal font-medium bg-teal-soft px-2 py-0.5 rounded border border-teal-border">
                         {rec.target || 'N/A'}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-slate-500">N/A</span>
+                    <span className="text-txt-tertiary">N/A</span>
                   )}
                 </td>
                 <td className="py-3 px-4">
-                  <span className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border ${impactStyle}`}>
+                  <span className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${impactStyle}`}>
                     {rec.impact || 'Medium'}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-xs text-slate-400 leading-relaxed">
+                <td className="py-3 px-4 text-xs text-txt-secondary leading-relaxed">
                   {rec.justification || 'N/A'}
                 </td>
               </tr>

@@ -14,34 +14,40 @@ interface LimitsTableProps<T> {
 
 export function LimitsTable<T>({ columns, data, caption }: LimitsTableProps<T>) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/50 shadow-inner">
-      <table className="w-full text-left text-xs md:text-sm text-slate-300 border-collapse">
-        {caption && (
-          <caption className="p-3 text-xs font-medium text-slate-400 bg-slate-900/80 border-b border-slate-800">
-            {caption}
-          </caption>
-        )}
-        <thead>
-          <tr className="bg-slate-900/90 text-slate-200 border-b border-slate-800 font-semibold uppercase tracking-wider text-[11px]">
-            {columns.map((col, idx) => (
-              <th key={idx} className={`py-3.5 px-4 ${col.className || ''}`}>
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-800/60 font-normal">
-          {data.map((row, rIdx) => (
-            <tr key={rIdx} className="hover:bg-slate-800/40 transition-colors">
-              {columns.map((col, cIdx) => (
-                <td key={cIdx} className={`py-3 px-4 ${col.className || ''}`}>
-                  {col.accessor(row)}
-                </td>
+    <div className="w-full max-w-full space-y-1.5">
+      <p className="sm:hidden text-[11px] text-txt-tertiary">
+        Scroll horizontally inside the table if columns extend off-screen.
+      </p>
+      {/* Desktop & bounded horizontal scroll table */}
+      <div className="w-full overflow-x-auto rounded-xl border border-app-border bg-surface-1">
+        <table className="w-full min-w-[540px] text-left text-sm text-txt-secondary border-collapse">
+          {caption && (
+            <caption className="px-4 py-2.5 text-left text-xs font-semibold text-txt-tertiary bg-surface-2 border-b border-app-border">
+              {caption}
+            </caption>
+          )}
+          <thead>
+            <tr className="bg-surface-2 text-txt-primary border-b border-app-border text-xs font-semibold uppercase tracking-wider">
+              {columns.map((col, idx) => (
+                <th key={idx} scope="col" className={`py-3 px-4 ${col.className || ''}`}>
+                  {col.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-subtle-border">
+            {data.map((row, rIdx) => (
+              <tr key={rIdx} className="hover:bg-surface-2/60 transition-colors">
+                {columns.map((col, cIdx) => (
+                  <td key={cIdx} className={`py-3.5 px-4 align-top leading-5 ${col.className || ''}`}>
+                    {col.accessor(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
