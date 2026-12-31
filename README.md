@@ -19,7 +19,19 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /out:FreelancerI
 
 ### Test evidence
 
-On 31 December 2026, all 180 Profile Vault tests passed on Node 24.13.0 at commit 1c75332. Reproduce with `npm.cmd --prefix 'upwork scrapper' test`. The launcher compiled and invoked the virtual environment. Windows denied access to the underlying Python interpreter during verification. The Python suite and full signed-in workflow remain unverified for this revision.
+On 31 December 2026, all 180 Profile Vault tests passed on Node 24.13.0 at commit 1c75332. Reproduce with `npm.cmd --prefix 'upwork scrapper' test`. All 26 Python tests passed with Python 3.14.9. Run python -m unittest discover -s tests from the project root in the configured environment.
+
+The Python startup check passed with an alternate local Python 3.14.9 runtime using the installed project packages. A second run allowed extra time for HTTP probes. All five endpoints returned HTTP 200. PostgreSQL pool initialization succeeded and Flask reported a connected database.
+
+| Service | Local endpoint |
+|---|---|
+| Profile Vault | 3000/api/health |
+| Flask | 5000/api/health |
+| Frontend | 5173/ |
+| Control Center | 5180/dashbord |
+| FastAPI | 8000/api/v1/openapi.json |
+
+The Windows launcher compiled, but the original virtual environment cannot access its Python 3.14.3 installation in the test environment. Use an accessible Python installation for the first installation steps. The default executable startup and signed-in AI analysis remain unverified.
 
 The following records cover an earlier run on 14 December 2026. Test counts overlap with the current suite.
 
