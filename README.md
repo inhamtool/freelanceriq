@@ -4,6 +4,30 @@ FreelancerIQ reviews Fiverr gigs, LinkedIn profiles and Upwork profiles. It show
 
 This repository contains the application, browser connector, import scripts and tests. Profile captures, credentials, databases and imported datasets stay on your machine. The dashboard totals depend on the data you load.
 
+## External evaluation
+
+1. Download or clone the complete repository. Follow [First installation](#first-installation) below, including database setup. Keep private data and keys local.
+2. In PowerShell at the project root, run `.\FreelancerIQ.exe --check` to check required files and selected Python imports. Verify Node 24+ separately with `node -v`. The check does not test database contents or API access.
+3. Run `.\FreelancerIQ.exe` to start the five local services. This Windows console launcher requires .NET Framework and the installed project dependencies. The Python command below starts the same services.
+4. Open http://127.0.0.1:5173/ and check the Control Center at http://127.0.0.1:5180/dashbord. Use an authorized sample profile and verify that report evidence matches the sample. Stop with Ctrl+C.
+
+To rebuild the launcher from [Launcher.cs](Launcher.cs), run in PowerShell
+
+```powershell
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /out:FreelancerIQ.exe Launcher.cs
+```
+
+### Test evidence
+
+On 31 December 2026, all 180 Profile Vault tests passed on Node 24.13.0 at commit 1c75332. Reproduce with `npm.cmd --prefix 'upwork scrapper' test`. The launcher compiled and invoked the virtual environment. Windows denied access to the underlying Python interpreter during verification. The Python suite and full signed-in workflow remain unverified for this revision.
+
+The following records cover an earlier run on 14 December 2026. Test counts overlap with the current suite.
+
+- [Testing guide](TESTING.md)
+- [Historical automated report and known issues](AUTOMATED_TESTING.md)
+- [Historical case results](AUTOMATED_TEST_RESULTS.csv)
+
+
 ## Run locally
 
 For a new checkout, follow [First installation](#first-installation) before starting the app.

@@ -1,0 +1,187 @@
+﻿Runner,Source,Test case,Result
+unittest,tests/test_linkedin_dataset.py,test_bom_blank_lines_and_line_error,PASS
+unittest,tests/test_linkedin_dataset.py,test_d11_research_status_mapping,PASS
+unittest,tests/test_linkedin_dataset.py,test_examples_separate_from_cohort,PASS
+unittest,tests/test_linkedin_dataset.py,test_excel_formula_rejected,PASS
+unittest,tests/test_linkedin_dataset.py,test_excel_mapping_and_preservation,PASS
+unittest,tests/test_linkedin_dataset.py,test_real_member_rejected,PASS
+unittest,tests/test_linkedin_dataset.py,test_skills_string_rejected,PASS
+unittest,tests/test_linkedin_dataset.py,test_unavailable_examples_do_not_break_analysis,PASS
+node:test,upwork scrapper/test/browser.test.js,browser captures the requested profile only after opening,PASS
+node:test,upwork scrapper/test/browser.test.js,browser rejects sign-in pages and mismatched profiles,PASS
+node:test,upwork scrapper/test/browser.test.js,browser notices when user closes the page,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=0 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=0 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=0 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=0 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=1 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=1 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=1 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=1 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=2 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=2 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=2 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=2 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=3 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=3 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=3 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=3 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=4 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=4 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=4 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=0 overview=4 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=0 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=0 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=0 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=0 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=1 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=1 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=1 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=1 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=2 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=2 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=2 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=2 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=3 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=3 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=3 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=3 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=4 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=4 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=4 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=1 overview=4 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=0 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=0 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=0 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=0 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=1 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=1 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=1 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=1 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=2 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=2 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=2 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=2 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=3 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=3 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=3 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=3 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=4 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=4 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=4 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=2 overview=4 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=0 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=0 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=0 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=0 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=1 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=1 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=1 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=1 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=2 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=2 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=2 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=2 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=3 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=3 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=3 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=3 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=4 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=4 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=4 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=3 overview=4 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=0 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=0 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=0 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=0 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=1 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=1 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=1 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=1 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=2 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=2 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=2 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=2 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=3 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=3 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=3 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=3 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=4 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=4 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=4 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=4 overview=4 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=0 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=0 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=0 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=0 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=1 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=1 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=1 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=1 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=2 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=2 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=2 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=2 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=3 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=3 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=3 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=3 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=4 layout=0,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=4 layout=1,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=4 layout=2,PASS
+node:test,upwork scrapper/test/coverage.test.js,round-trip variant name=5 overview=4 layout=3,PASS
+node:test,upwork scrapper/test/coverage.test.js,"current profile markup captures location, rate, badges, portfolio and incomplete counts",PASS
+node:test,upwork scrapper/test/extension.test.js,only a connector polling from the Fiverr analyzer can claim a Fiverr gig,PASS
+node:test,upwork scrapper/test/extension.test.js,LinkedIn capture requires the workspace connector version,PASS
+node:test,upwork scrapper/test/extension.test.js,older browsers cannot claim a job while a newer connector is online,PASS
+node:test,upwork scrapper/test/extension.test.js,extension rejects missing and incorrect pairing keys,PASS
+node:test,upwork scrapper/test/extension.test.js,extension must connect before accepting an extraction,PASS
+node:test,upwork scrapper/test/extension.test.js,extension job is claimed once and resolves only for the intended profile,PASS
+node:test,upwork scrapper/test/extension.test.js,failed extension jobs reject and remove pending work,PASS
+node:test,upwork scrapper/test/extension.test.js,extension timeouts clear jobs and reject late results,PASS
+node:test,upwork scrapper/test/extension.test.js,extension bridge canonicalizes Upwork profiles for browser fallback,PASS
+node:test,upwork scrapper/test/extractor.test.js,canonicalizes profile links and rejects unsafe destinations,PASS
+node:test,upwork scrapper/test/extractor.test.js,extracts profile JSON without mixing unrelated organization fields,PASS
+node:test,upwork scrapper/test/extractor.test.js,supports visible markup and never executes embedded script,PASS
+node:test,upwork scrapper/test/extractor.test.js,keeps the complete visible profile text and profile picture URL,PASS
+node:test,upwork scrapper/test/extractor.test.js,does not treat script payloads as visible profile data,PASS
+node:test,upwork scrapper/test/extractor.test.js,rejects challenges and unrelated pages,PASS
+node:test,upwork scrapper/test/extractor.test.js,blocks redirects to arbitrary hosts,PASS
+node:test,upwork scrapper/test/extractor.test.js,classifies upstream blocks,PASS
+node:test,upwork scrapper/test/extractor.test.js,retries blocked responses with browser-like request headers,PASS
+node:test,upwork scrapper/test/extractor.test.js,extracts profile fields from nested Upwork profile payloads,PASS
+node:test,upwork scrapper/test/extractor.test.js,explains network restrictions instead of leaking fetch failed,PASS
+node:test,upwork scrapper/test/extractor.test.js,explains timeouts and DNS failures,PASS
+node:test,upwork scrapper/test/extractor.test.js,stores successful records and failures independently,PASS
+node:test,upwork scrapper/test/job-manager.test.js,job manager publishes progress and keeps the final result,PASS
+node:test,upwork scrapper/test/job-manager.test.js,job manager exposes structured failures without leaking input,PASS
+node:test,upwork scrapper/test/linkedin.test.js,background renderer identifies LinkedIn authwall before parsing,PASS
+node:test,upwork scrapper/test/linkedin.test.js,"LinkedIn URLs canonicalize without permitting hosts, credentials or non-profile paths",PASS
+node:test,upwork scrapper/test/linkedin.test.js,LinkedIn JSON-LD matches requested person instead of other people,PASS
+node:test,upwork scrapper/test/linkedin.test.js,LinkedIn public HTML sections parse without making up missing sections,PASS
+node:test,upwork scrapper/test/linkedin.test.js,"LinkedIn login, CAPTCHA and unrelated pages are never successful profiles",PASS
+node:test,upwork scrapper/test/linkedin.test.js,title-confirmed signed-in name and semantically headed sections ignore the sidebar,PASS
+node:test,upwork scrapper/test/linkedin.test.js,LinkedIn plain signed-in cards preserve About and Skills sections,PASS
+node:test,upwork scrapper/test/linkedin.test.js,LinkedIn fetch refuses external and login redirects,PASS
+node:test,upwork scrapper/test/linkedin.test.js,LinkedIn automatic fallback selects its own parser and platform,PASS
+node:test,upwork scrapper/test/scraper.test.js,direct HTML succeeds without launching a browser,PASS
+node:test,upwork scrapper/test/scraper.test.js,"blocked direct fetch automatically renders, extracts, and closes browser",PASS
+node:test,upwork scrapper/test/scraper.test.js,background access challenge fails honestly and closes resources,PASS
+node:test,upwork scrapper/test/scraper.test.js,"every browser launch is headless, including Chrome fallback",PASS
+node:test,upwork scrapper/test/session.test.js,Windows session encryption round-trips without plaintext output,PASS
+node:test,upwork scrapper/test/session.test.js,session status never exposes cookies and expired sessions are not reused,PASS
+node:test,upwork scrapper/test/session.test.js,cannot save an unfinished login or a session without an auth cookie,PASS
+node:test,upwork scrapper/test/session.test.js,connect preserves an already-open login window,PASS
+node:test,upwork scrapper/test/session.test.js,sign-in navigation failure closes its browser,PASS
+node:test,upwork scrapper/test/upwork-rendered.test.js,reads labeled sidebar totals while preserving zero hours,PASS
+node:test,upwork scrapper/test/upwork-rendered.test.js,signed-in Upwork cards yield scoped profile fields without structured scripts,PASS
+node:test,upwork scrapper/test/upwork-state.test.js,"indexed Nuxt profile resolves rates, explicit zeros, projects, jobs and visibility",PASS
+node:test,upwork scrapper/test/upwork-state.test.js,only the requested profile is projected and an invalid reference never executes code,PASS
+node:test,upwork scrapper/test/upwork-state.test.js,"fields cannot leak from a reviewer, site navigation, or a neighboring section",PASS
+node:test,upwork scrapper/test/visible-sections.test.js,all seven required profile fields are checked on both current and legacy snapshots,PASS
+node:test,upwork scrapper/test/visible-sections.test.js,About and Skills distinguish unloaded cards from usable suggestion input,PASS
+node:test,upwork scrapper/test/visible-sections.test.js,"LinkedIn component top card keeps headline, location and affiliations distinct",PASS
+node:test,upwork scrapper/test/visible-sections.test.js,"foreground page without a printed URL preserves paragraphs, posts and skills of the matching member",PASS
+node:test,upwork scrapper/test/visible-sections.test.js,LinkedIn retained sections from a scrolled card are parsed after the card disappears,PASS
+node:test,upwork scrapper/test/visible-sections.test.js,new LinkedIn entity cards and incomplete detail lists retain main-page experience,PASS
+node:test,upwork scrapper/test/visible-sections.test.js,copied LinkedIn sections are tied to the same profile and stop before recommendations,PASS
