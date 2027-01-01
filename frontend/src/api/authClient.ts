@@ -1,10 +1,10 @@
 import axios, { AxiosError } from 'axios';
 
-const AUTH_BASE_URL = import.meta.env.VITE_AUTH_API_BASE_URL || 'http://127.0.0.1:8000';
+const AUTH_BASE_URL = import.meta.env.VITE_AUTH_API_BASE_URL || (import.meta.env.PROD ? 'https://freelanceriq.onrender.com' : 'http://127.0.0.1:8000');
 
 export const authClient = axios.create({
   baseURL: AUTH_BASE_URL,
-  timeout: 15000,
+  timeout: 90000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
