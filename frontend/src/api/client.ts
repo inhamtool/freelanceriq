@@ -1,6 +1,6 @@
 import axios, { AxiosError } from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000';
+const baseURL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://127.0.0.1:5000');
 
 export const apiClient = axios.create({
   baseURL,
@@ -12,6 +12,7 @@ export const apiClient = axios.create({
 
 // Request interceptor: attach Bearer token fallback if present
 apiClient.interceptors.request.use((config) => {
+  if (!baseURL) throw new Error('Cloud analysis is not configured yet.');
   const token = localStorage.getItem('access_token');
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -31,7 +32,7 @@ apiClient.interceptors.response.use(
       }
     }
 
-    let errorMessage = 'An unexpected network error occurred.';
+    let errorMessage = baseURL ? 'An unexpected network error occurred.' : 'Cloud analysis is not configured yet.';
 
     if (error.response?.data) {
       if (typeof error.response.data.error === 'string') {
